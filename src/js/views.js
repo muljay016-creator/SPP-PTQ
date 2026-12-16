@@ -216,6 +216,7 @@ function pasangAksi() {
 }
 
 /* ===================== Halaman ===================== */
+const fTrx = { metode: "", hal: 1, q: "" };
 const fTagih = { status: "" };
 const fSantri = { kelas: "", beasiswa: "semua", hal: 1 };
 const HALAMAN = {
@@ -392,22 +393,33 @@ const HALAMAN = {
   },
 
   transaksi() {
-    $("#isi").innerHTML = toolbar("Cari kwitansi, nama, NIS…", tombol("ekspor", "unduh", "Ekspor"));
+    const UK = 6, metodeAda = [...new Set(state.trx.map(t => t.metode))].filter(Boolean);
+    $("#isi").innerHTML = `<div class="baris-cari baris-trx"><div class="ada-ikon">${ik("cari")}<input id="cari" class="inp" type="search" placeholder="Cari nama atau NIS…" value="${esc(state.cari)}" aria-label="Cari kwitansi, nama, atau NIS"></div>
+        <select id="f-metode" class="inp" aria-label="Filter metode"><option value="">Metode</option>${metodeAda.map(m => `<option ${sel(fTrx.metode, m)}>${esc(m)}</option>`).join("")}</select>
+        ${tombol("ekspor", "unduh", "Ekspor")}<button class="btn btn-p" id="wa-massal">Kirim Masal</button></div>
+      <div id="daftar" class="space-y-4"></div>`;
     klik("ekspor", eksporTransaksi);
+    $("#f-metode").onchange = e => { fTrx.metode = e.target.value; fTrx.hal = 1; HALAMAN.transaksi(); };
+    $("#wa-massal").onclick = () => formWAMassal(periode(), state.jenisPesan);
     pasangCari(() => {
       const nisFilter = new Set(state.santri.filter(sesuaiJenjang).map(s => s.nis)), q = state.cari.toLowerCase();
-      const list = state.trx.filter(t => (t.tanggal.startsWith(periode()) || (t.jenis !== "lain" && t.periode === periode())) && nisFilter.has(t.nis) && `${t.id} ${t.nis} ${t.nama} ${labelTrx(t)}`.toLowerCase().includes(q))
+      if (q !== fTrx.q) { fTrx.q = q; fTrx.hal = 1; }
+      const list = state.trx.filter(t => (t.tanggal.startsWith(periode()) || (t.jenis !== "lain" && t.periode === periode())) && nisFilter.has(t.nis) && (!fTrx.metode || t.metode === fTrx.metode) && `${t.id} ${t.nis} ${t.nama} ${labelTrx(t)}`.toLowerCase().includes(q))
         .sort((a, b) => b.tanggal.localeCompare(a.tanggal) || b.id.localeCompare(a.id));
-      const { tampil, catatan } = potong(list, 200);
-      const rows = tampil.map(t => `<tr>
-        <td data-l="No. Kwitansi" class="num text-xs">${esc(t.id)}</td><td data-l="Tanggal" class="num">${tgl(t.tanggal)}</td>
-        <td data-l="Santri"><div><p class="font-semibold">${esc(t.nama)}</p><p class="num text-xs" style="color:var(--muted)">${esc(t.nis)}</p></div></td>
-        <td data-l="Untuk">${esc(labelTrx(t))}</td><td data-l="Metode">${esc(t.metode)}</td><td data-l="Jumlah" class="num font-bold">${rp(t.jumlah)}</td>
-        <td data-l="">${t.status === "sah"
-          ? `<div class="flex gap-1.5 justify-end"><button class="btn btn-p" data-kwitansi="${esc(t.id)}">${ik("cetak")}Cetak Kwitansi</button><button class="btn btn-wa" data-kirim-wa="${esc(t.id)}" aria-label="Kirim kwitansi ke WhatsApp wali" title="Kirim ke WhatsApp">${ik("chat")}</button>${boleh() ? `<button class="btn btn-d" data-batal="${esc(t.id)}" aria-label="Batalkan transaksi" title="Batalkan">${ik("batal")}</button>` : ""}</div>`
-          : `<span class="badge off" title="${esc(t.alasanBatal)}">Dibatalkan: ${esc(t.alasanBatal)}</span>`}</td></tr>`);
-      $("#daftar").innerHTML = `<p class="text-xs" style="color:var(--muted)">Transaksi yang diterima pada, atau ditujukan untuk, ${namaPeriode(periode())}.</p>` +
-        tabel(["No. Kwitansi", "Tanggal", "Santri", "Untuk", "Metode", "Jumlah", "Aksi"], rows, "Belum ada transaksi pada periode ini.") + catatan;
+      const total = list.length, maks = Math.max(1, Math.ceil(total / UK)); fTrx.hal = Math.min(Math.max(1, fTrx.hal), maks);
+      const hal = fTrx.hal, awal = total ? (hal - 1) * UK + 1 : 0, akhir = Math.min(hal * UK, total);
+      const rows = list.slice((hal - 1) * UK, hal * UK).map(t => { const s = state.santri.find(x => x.nis === t.nis);
+        return `<tr>
+        <td data-l="No. Kwitansi" class="num text-xs">${esc(t.id)}</td>
+        <td data-l="Santri" class="sel-trx"><div><p class="font-semibold">${esc(t.nama)}</p><p class="num text-xs" style="color:var(--muted)">${esc(t.nis)}${s ? ` · Kelas ${esc(s.kelas)}` : ""}</p></div></td>
+        <td data-l="Tanggal" class="num">${tgl(t.tanggal)}</td>
+        <td data-l="Untuk">${esc(labelTrx(t))}</td><td data-l="Metode">${esc(t.metode)}</td><td data-l="Jumlah" class="num font-bold">${rp(t.jumlah).replace("Rp ", "Rp")}</td>
+        <td data-l="" class="aksi-trx">${t.status === "sah"
+          ? `<div class="flex gap-1.5 justify-end"><button class="btn btn-wa" data-kirim-wa="${esc(t.id)}" aria-label="Kirim kwitansi ke WhatsApp wali" title="Kirim ke WhatsApp">${ik("chat")}</button><button class="btn btn-p" data-kwitansi="${esc(t.id)}" aria-label="Cetak kwitansi" title="Cetak kwitansi">${ik("cetak")}</button>${boleh() ? `<button class="btn btn-d" data-batal="${esc(t.id)}" aria-label="Batalkan transaksi" title="Batalkan">${ik("sampah")}</button>` : ""}</div>`
+          : `<span class="badge off" title="${esc(t.alasanBatal)}">Dibatalkan: ${esc(t.alasanBatal)}</span>`}</td></tr>`; });
+      const tb = rows.length ? tabel(["No. Kwitansi", "Santri", "Tanggal", "Untuk", "Metode", "Jumlah", "Cetak Kwitansi"], rows, "").replace('class="card overflow-hidden"><table class="rt"', 'class="card overflow-hidden kartu-tagih kartu-trx"><table class="rt rt-trx"') : `<div class="card">${kosong("Belum ada transaksi pada periode ini.")}</div>`;
+      $("#daftar").innerHTML = tb + `<nav class="halaman" aria-label="Halaman transaksi"><span class="num">${awal}–${akhir} dari ${total} transaksi</span><div><button class="btn-x" data-hal="${hal - 1}" aria-label="Halaman sebelumnya" ${hal <= 1 ? "disabled" : ""}>${ik("panah").replace("<svg", '<svg style="transform:rotate(180deg)"')}</button><b class="num">${hal} / ${maks}</b><button class="btn-x" data-hal="${hal + 1}" aria-label="Halaman berikutnya" ${hal >= maks ? "disabled" : ""}>${ik("panah")}</button></div></nav>`;
+      $$("[data-hal]").forEach(b => b.onclick = () => { fTrx.hal = +b.dataset.hal; HALAMAN.transaksi(); scrollTo(0, 0); });
       pasangAksi();
     });
   },

@@ -454,3 +454,27 @@ body.rail .sb-atas { flex-direction:column; gap:8px; padding-inline:0; } body.ra
 }
 .rt-tagih td.sel-santri { flex-wrap:nowrap; }
 @media (max-width:1099px) { .kartu-tagih { background:none; border:0; box-shadow:none; border-radius:0; overflow:visible; } .kartu-tagih .rt-tagih tbody tr { margin:0 0 14px; } }
+
+/* v3.5.2 · Riwayat Transaksi */
+.baris-trx { display:flex; gap:8px; align-items:center; flex-wrap:nowrap; } .baris-trx .ada-ikon { flex:1 1 auto; min-width:0; }
+.baris-trx select { width:auto; flex:none; min-width:110px; color:var(--primary-text); font-weight:600; border-color:var(--primary-text); }
+.baris-trx .btn { flex:none; }
+.rt-trx td.sel-trx > div { text-align:inherit; }
+.aksi-trx .btn { width:40px; min-height:36px; padding:0; display:inline-grid; place-items:center; }
+.aksi-trx .btn-wa { background:#2FBF84; color:#fff; } .aksi-trx .btn-wa:hover { background:#27a874; box-shadow:none; }
+.aksi-trx .btn-d { background:var(--bad-bg); border:1px solid #F5B5B0; color:var(--bad); }
+.aksi-trx .btn .ic { width:18px; height:18px; }
+.rt-trx td[data-l="Jumlah"] { color:var(--ink); }
+@media (min-width:1100px) { .rt-trx td { padding-block:14px; } .rt-trx td.aksi-trx { text-align:right; } }
+@media (max-width:1099px) {
+  .kartu-trx .rt-trx tbody tr { padding:16px; border:1px solid var(--line); border-radius:8px; background:var(--surface); box-shadow:var(--e1); margin:0 0 14px; }
+  .rt-trx td { padding:6px 0; font-size:.875rem; } .rt-trx td::before { font-size:.8125rem; font-weight:700; color:var(--muted); }
+  .rt-trx td.sel-trx > div { text-align:right; }
+  .rt-trx td[data-l="Jumlah"] { font-size:1rem; }
+  .rt-trx td.aksi-trx { margin-top:10px; padding-top:14px; border-top:1px solid var(--line); }
+}
+@media (max-width:640px) {
+  .baris-trx { flex-wrap:wrap; } .baris-trx .ada-ikon { flex:1 1 100%; }
+  .baris-trx select { flex:none; } .baris-trx .btn-p { flex:1 1 0; }
+}
+@media (max-width:640px) { .baris-trx select { min-width:0; width:92px; padding-left:10px; padding-right:28px; font-size:.8125rem; } .baris-trx .btn { padding-inline:12px; } .baris-trx { gap:8px; } }

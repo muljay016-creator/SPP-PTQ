@@ -136,3 +136,6 @@ Cara mengganti ikon aplikasi:
 7. Bila nanti dibuat untuk Play Store, pakai `icon-512.png` sebagai ikon toko dan `maskable-512.png` sebagai ikon adaptif.
 
 Pembaruan lain: header HP tanpa motif batik (gradasi saja), garis pemisah tipis di bawah judul sidebar, tombol ciut sidebar (tanda kecil di samping judul) kembali, kartu Tagihan di HP dirapikan, dan jarak kartu Sisa tagihan dilonggarkan.
+
+## Pembaruan v3.5.2
+Halaman Riwayat Transaksi dirombak: toolbar (cari, Metode, Ekspor, Kirim Masal), tabel dengan nama dan kelas santri, tombol aksi ikon (WhatsApp, cetak, hapus), halaman 6 baris per halaman, dan kartu rapi di HP.
