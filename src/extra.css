@@ -1,0 +1,38 @@
+/* ====== CETAK: langsung di jendela ini, tanpa window.open. Gaya komponen dipakai juga oleh pratinjau (.kertas) ====== */
+  #print-area { display:none; }
+  @page { size: A4 portrait; margin: 12mm; }
+  :is(#print-area, .kertas) { font-size:10.5pt; font-family:Inter, system-ui, sans-serif; line-height:1.4; position:relative; }
+  :is(#print-area, .kertas) .kop { display:flex; gap:12px; align-items:center; border-bottom:3px double #1D4ED8; padding-bottom:8px; margin-bottom:12px; }
+  :is(#print-area, .kertas) .kop .kop-logo { width:60px; height:60px; object-fit:contain; flex:none; }
+  :is(#print-area, .kertas) .kop h1 { font-size:15pt; font-weight:800; color:#1D4ED8; margin:0; font-family:'Plus Jakarta Sans', Inter, sans-serif; }
+  :is(#print-area, .kertas) .kop p { margin:0; font-size:9pt; }
+  :is(#print-area, .kertas) .judul { text-align:center; font-weight:800; font-size:12.5pt; margin:8px 0; }
+  :is(#print-area, .kertas) .kv { width:100%; border-collapse:collapse; margin-bottom:8px; }
+  :is(#print-area, .kertas) .kv td { padding:2px 4px; vertical-align:top; }
+  :is(#print-area, .kertas) .kv td:first-child { width:30%; }
+  :is(#print-area, .kertas) .nominal { border:1.5px solid #1D4ED8; background:#E6EEFF; padding:8px 12px; font-weight:800; font-size:14pt; display:inline-block; }
+  :is(#print-area, .kertas) .terbilang { font-style:italic; margin:6px 0 10px; }
+  :is(#print-area, .kertas) .kw-lunas { position:absolute; right:8mm; top:58mm; transform:rotate(-10deg); border:3px solid #0F7B4B; color:#0F7B4B; font-weight:800; font-size:20pt; padding:2px 16px; border-radius:8px; opacity:.5; letter-spacing:.12em; }
+  :is(#print-area, .kertas) .ttd { display:flex; justify-content:space-between; margin-top:14px; text-align:center; break-inside:avoid; }
+  :is(#print-area, .kertas) .ttd > div { width:42%; }
+  :is(#print-area, .kertas) .ttd p { margin:0; line-height:1.45; }
+  :is(#print-area, .kertas) .ttd .cap { position:relative; height:74px; }
+  :is(#print-area, .kertas) .ttd .cap .stempel { position:absolute; width:84px; height:84px; object-fit:contain; left:50%; top:-8px; transform:translateX(-85%); opacity:.9; mix-blend-mode:multiply; }
+  :is(#print-area, .kertas) .ttd .cap .tt { position:absolute; height:64px; max-width:120px; object-fit:contain; left:50%; top:4px; transform:translateX(-35%); }
+  :is(#print-area, .kertas) .qr { display:flex; gap:8px; align-items:center; font-size:8pt; margin-top:14px; break-inside:avoid; }
+  :is(#print-area, .kertas) .qr svg { width:72px; height:72px; flex:none; }
+  :is(#print-area, .kertas) .lap { width:100%; border-collapse:collapse; font-size:8.5pt; margin-bottom:10px; }
+  :is(#print-area, .kertas) .lap th, :is(#print-area, .kertas) .lap td { border:1px solid #94A3B8; padding:3px 5px; }
+  :is(#print-area, .kertas) .lap th { background:#E6EEFF; text-align:left; }
+  :is(#print-area, .kertas) .lap thead { display:table-header-group; }
+  :is(#print-area, .kertas) .lap tr { break-inside:avoid; }
+  :is(#print-area, .kertas) .lap .r { text-align:right; }
+  :is(#print-area, .kertas) .sub { font-weight:700; margin:10px 0 4px; }
+  @media print {
+    html, body { background:#fff !important; }
+    body::before { display:none !important; }
+    body { color:#000; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    body.has-print > *:not(#print-area) { display:none !important; }
+    body.has-print #print-area { display:block !important; color:#000; }
+    #splash, .toasts { display:none !important; }
+  }

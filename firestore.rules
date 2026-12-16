@@ -1,0 +1,104 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function peran() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role; }
+    function staf() { return request.auth != null && peran() in ['bendahara', 'admin']; }
+    function bendahara() { return request.auth != null && peran() == 'bendahara'; }
+
+    // Peran hanya bisa diisi lewat Firebase Console
+    match /users/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // Identitas pondok, logo, stempel (satu dokumen: "umum")
+    match /pengaturan/{doc} {
+      allow read: if staf();
+      allow write: if bendahara() && doc == 'umum';
+    }
+
+    match /santri/{nis} {
+      allow read: if staf();
+      allow create: if bendahara() && request.resource.data.nis == nis
+                    && request.resource.data.punyaTransaksi == false;
+      allow update: if bendahara() && request.resource.data.nis == nis
+                    && (resource.data.punyaTransaksi == false || request.resource.data.punyaTransaksi == true);
+      allow delete: if bendahara() && resource.data.punyaTransaksi == false;
+    }
+
+    // Kwitansi tidak bisa dihapus atau diubah nominalnya, hanya bisa dibatalkan
+    match /transaksi/{id} {
+      allow read: if staf();
+      allow create: if bendahara()
+        && request.resource.data.id == id
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'sah'
+        && request.resource.data.jumlah is int
+        && request.resource.data.jumlah > 0
+        && request.resource.data.metode in ['Tunai', 'Transfer BSI', 'QRIS']
+        && getAfter(/databases/$(database)/documents/tagihan/$(request.resource.data.nis + '_' + request.resource.data.periode)).data.trxTerakhir == id;
+      allow update: if bendahara()
+        && resource.data.status == 'sah'
+        && request.resource.data.status == 'batal'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'alasanBatal', 'dibatalkanPada'])
+        && getAfter(/databases/$(database)/documents/tagihan/$(resource.data.nis + '_' + resource.data.periode)).data.dibayar
+           == get(/databases/$(database)/documents/tagihan/$(resource.data.nis + '_' + resource.data.periode)).data.dibayar - resource.data.jumlah;
+      allow delete: if false;
+    }
+
+    // Saldo terbayar per santri per tagihan (bulan SPP atau biaya lain):
+    // harus berubah persis sebesar satu transaksi
+    match /tagihan/{id} {
+      function trx() { return /databases/$(database)/documents/transaksi/$(request.resource.data.trxTerakhir); }
+      function cocok() {
+        return id == request.resource.data.nis + '_' + request.resource.data.periode
+          && getAfter(trx()).data.nis == request.resource.data.nis
+          && getAfter(trx()).data.periode == request.resource.data.periode;
+      }
+      allow read: if staf();
+      allow create: if bendahara() && cocok()
+        && !exists(trx())
+        && request.resource.data.dibayar == getAfter(trx()).data.jumlah;
+      allow update: if bendahara() && cocok() && (
+        (!exists(trx())
+          && request.resource.data.dibayar == resource.data.dibayar + getAfter(trx()).data.jumlah)
+        ||
+        (exists(trx()) && get(trx()).data.status == 'sah' && getAfter(trx()).data.status == 'batal'
+          && request.resource.data.dibayar == resource.data.dibayar - get(trx()).data.jumlah)
+      );
+      allow delete: if false;
+    }
+
+    // Tagihan biaya lain (seragam, kegiatan, dst). Hanya bisa dibatalkan, tidak dihapus.
+    match /biaya/{id} {
+      allow read: if staf();
+      allow create: if bendahara()
+        && request.resource.data.id == id
+        && request.resource.data.status == 'aktif'
+        && request.resource.data.jumlah is int
+        && request.resource.data.jumlah > 0;
+      allow update: if bendahara()
+        && resource.data.status == 'aktif'
+        && request.resource.data.status == 'batal'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'alasanBatal', 'dibatalkanPada']);
+      allow delete: if false;
+    }
+
+    // Pengeluaran kas. Hanya bisa dibatalkan, tidak dihapus.
+    match /pengeluaran/{id} {
+      allow read: if staf();
+      allow create: if bendahara()
+        && request.resource.data.id == id
+        && request.resource.data.status == 'sah'
+        && request.resource.data.jumlah is int
+        && request.resource.data.jumlah > 0
+        && request.resource.data.metode in ['Tunai', 'Transfer BSI'];
+      allow update: if bendahara()
+        && resource.data.status == 'sah'
+        && request.resource.data.status == 'batal'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'alasanBatal', 'dibatalkanPada']);
+      allow delete: if false;
+    }
+  }
+}
