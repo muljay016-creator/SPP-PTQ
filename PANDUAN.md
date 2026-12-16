@@ -122,3 +122,17 @@ Token ada di bagian atas `src/base.css` (warna, radius, elevasi, fokus). Warna m
 - HP: bilah atas penuh (tanpa sudut bulat), latar rata, tombol Cetak Laporan hanya ikon.
 - Radius kartu, dialog, dan hero 8px.
 - Halaman Pengaturan dirancang ulang: menu bagian, kartu berjudul, tombol simpan melayang.
+
+## Pembaruan v3.5.1 dan cara mengganti ikon aplikasi
+Ikon aplikasi kembali ke bintang delapan dengan buku terbuka di atas ubin biru bergradasi.
+
+Cara mengganti ikon aplikasi:
+1. Siapkan gambar persegi PNG. Ukuran: 512x512 (`icon-512.png`), 192x192 (`icon-192.png`), 180x180 (`apple-touch-icon.png`), dan 512x512 untuk `maskable-512.png` (isi gambar tetap di tengah, sisakan margin sekitar 15% di tiap sisi).
+2. Timpa keempat berkas itu di folder `assets/icons/` dengan nama yang sama.
+3. Ganti juga `assets/icons/favicon.svg` (ikon tab browser) bila ingin gambar baru.
+4. Untuk logo di dalam aplikasi (sidebar, header HP, kop cetak), cukup unggah logo di Pengaturan > Logo, stempel, dan tanda tangan. Tanpa unggahan, aplikasi memakai bintang bawaan (fungsi `logo()` di `src/js/ui.js`).
+5. Naikkan nomor versi `VERSI` di `sw.js` (misalnya `spp-v3.5.2`) supaya cache lama terhapus, lalu jalankan `npm run build` dan unggah ulang.
+6. Di ponsel, hapus aplikasi yang sudah terpasang dan pasang ulang. Ikon layar utama tidak berubah otomatis.
+7. Bila nanti dibuat untuk Play Store, pakai `icon-512.png` sebagai ikon toko dan `maskable-512.png` sebagai ikon adaptif.
+
+Pembaruan lain: header HP tanpa motif batik (gradasi saja), garis pemisah tipis di bawah judul sidebar, tombol ciut sidebar (tanda kecil di samping judul) kembali, kartu Tagihan di HP dirapikan, dan jarak kartu Sisa tagihan dilonggarkan.

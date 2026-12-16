@@ -12,7 +12,8 @@ Object.assign(IKON, {
   mata: '<path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/>',
   kilat: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
   lipat: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/>',
-  kanan: '<path d="m9 18 6-6-6-6"/>'
+  kanan: '<path d="m9 18 6-6-6-6"/>',
+  kiri: '<path d="m15 18-6-6 6-6"/>'
 });
 
 export const ik = n => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IKON[n] || ""}</svg>`;
@@ -21,13 +22,11 @@ export const ik = n => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="
 export const TITIK = Array.from({ length: 16 }, (_, i) => { const r = i % 2 ? 8.42 : 11, a = i * Math.PI / 8; return `${(12 + r * Math.cos(a)).toFixed(2)},${(12 + r * Math.sin(a)).toFixed(2)}`; }).join(" ");
 export const bintang = (ukuran = 40, warna = "#2563EB", isi = "#fff") => `<svg width="${ukuran}" height="${ukuran}" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><polygon points="${TITIK}" fill="${warna}"/><path d="M12 9.2c-1.2-.9-2.8-1-4-.5v6c1.2-.5 2.8-.4 4 .5 1.2-.9 2.8-1 4-.5v-6c-1.2-.5-2.8-.4-4 .5zm0 0v6" fill="none" stroke="${isi}" stroke-width=".9" stroke-linejoin="round"/></svg>`;
 
-/** Logo untuk layar: persegi bulat biru primer dengan ikon lencana-bintang-centang putih. tema "gelap": ubin putih di atas latar biru. */
-export const LENCANA = '<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.78 4.78 4 4 0 0 1-6.74 0 4 4 0 0 1-4.78-4.78 4 4 0 0 1 0-6.74Z"/><path d="m9 12 2 2 4-4"/>';
+/** Logo untuk layar. tema "terang": ubin biru bergradasi (ikon aplikasi). tema "gelap": ubin putih agar terbaca di latar biru. */
 export const logo = (ukuran = 40, tema = "terang") => {
-  const g = P().logo, gelap = tema === "gelap", r = Math.max(6, Math.round(ukuran * .2));
-  const alas = gelap ? "background:#fff" : "background:#2563EB";
-  const ikon = `<svg width="${Math.round(ukuran * .58)}" height="${Math.round(ukuran * .58)}" viewBox="0 0 24 24" fill="none" stroke="${gelap ? "#2563EB" : "#fff"}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LENCANA}</svg>`;
-  return `<span style="display:grid;place-items:center;width:${ukuran}px;height:${ukuran}px;border-radius:${r}px;${g ? "background:#fff;border:1px solid #DCE3F0;" : alas + ";"}flex:none;padding:${g ? Math.round(ukuran * .08) : 0}px">${g ? `<img src="${esc(g)}" alt="" style="width:100%;height:100%;object-fit:contain">` : ikon}</span>`;
+  const g = P().logo, gelap = tema === "gelap", r = Math.round(ukuran * .28);
+  const alas = gelap ? "background:#fff;box-shadow:0 6px 16px -6px rgba(11,27,63,.5)" : "background:linear-gradient(145deg,#3B82F6,#2563EB 55%,#1236A0);box-shadow:0 8px 18px -8px rgba(37,99,235,.8)";
+  return `<span style="display:grid;place-items:center;width:${ukuran}px;height:${ukuran}px;border-radius:${r}px;${g ? "background:#fff;border:1px solid #DCE3F0;" : alas + ";"}flex:none;padding:${Math.round(ukuran * (g ? .08 : .12))}px">${g ? `<img src="${esc(g)}" alt="" style="width:100%;height:100%;object-fit:contain">` : bintang(ukuran * .76, gelap ? "#2563EB" : "#fff", gelap ? "#fff" : "#1D4ED8")}</span>`;
 };
 /** Logo untuk kop cetak */
 export const logoCetak = () => P().logo ? `<img class="kop-logo" src="${esc(P().logo)}" alt="">` : bintang(56, "#1D4ED8", "#ffffff");

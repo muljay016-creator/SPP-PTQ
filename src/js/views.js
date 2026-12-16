@@ -87,10 +87,11 @@ export function render() {
     `<button class="nav-btn ${mob ? "relative rounded-xl font-semibold flex-1 flex flex-col items-center gap-1 py-2 text-[11px]" : ""}" data-tab="${id}" ${aktif(id, mob) ? 'aria-current="page"' : ""} ${mob ? "" : `title="${nama}"`}><span class="text-lg flex">${ik(ikon)}</span>${mob ? nama : `<span class="sb-teks">${nama}</span>`}${id === "tunggakan" && belum ? `<span class="num ${mob ? "badge bad absolute top-1 right-3" : "sb-hitung"}">${belum}</span>` : ""}</button>`).join("");
   const tahunKini = new Date().getFullYear(), tahunList = [...new Set([tahunKini - 2, tahunKini - 1, tahunKini, tahunKini + 1, state.tahun])].sort();
   const filter = !TANPA_FILTER.includes(state.tab), pakaiJenjang = !["kas"].includes(state.tab);
+  const rail = document.body.classList.contains("rail");
   const grup = NAV_GRUP.map(([nm, ds], i) => `<p class="sb-grup ${i ? "" : "pertama"}"><span>${nm}</span></p>${nav(ds, false)}`).join("");
   $("#app").innerHTML = `
   <aside class="sb" aria-label="Navigasi samping">
-    <div class="sb-atas">${logo(40)}<div class="sb-nama"><p class="text-[15px]">SPP PTQ</p><p class="text-xs" style="color:var(--muted)">${esc(namaPendek)}</p></div></div>
+    <div class="sb-atas">${logo(40)}<div class="sb-nama"><p class="text-[15px]">SPP PTQ</p><p class="text-xs" style="color:var(--muted)">${esc(namaPendek)}</p></div><button class="sb-lipat" data-lipat aria-label="${rail ? "Lebarkan" : "Ciutkan"} menu samping" title="${rail ? "Lebarkan" : "Ciutkan"} menu">${ik("kiri")}</button></div>
     <div class="sb-gulir"><nav aria-label="Menu utama">${grup}</nav></div>
     <div class="sb-kartu">
       <div class="flex items-center gap-3"><span class="lingkar">${ik("kilat")}</span><div class="min-w-0"><p class="text-xs" style="color:var(--muted)">Periode ini</p><p class="font-bold text-sm display">${namaPeriode(periode())}</p></div></div>
@@ -122,6 +123,7 @@ export function render() {
   </div>
   <nav class="tabbar lg:hidden fixed bottom-0 inset-x-0 flex gap-1 px-2 pt-1.5 pb-[max(.4rem,env(safe-area-inset-bottom))] z-40" aria-label="Menu utama">${nav(NAV_MOB, true)}</nav>`;
 
+  $("[data-lipat]").onclick = () => { document.body.classList.toggle("rail"); storage.set("spp_rail", document.body.classList.contains("rail") ? "1" : "0"); render(); };
   $("[data-profil]").onclick = e => { e.stopPropagation(); bukaProfil(e.currentTarget); };
 
   const animasi = state.anim; state.anim = false;
@@ -189,7 +191,7 @@ function bukaProfil(btn) {
 }
 document.addEventListener("click", e => { if (popBuka && !popBuka.contains(e.target)) tutupProfil(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && popBuka) { tutupProfil(); $("[data-profil]")?.focus(); } });
-document.body.classList.remove("rail");
+if (storage.get("spp_rail") === "1") document.body.classList.add("rail");
 
 const tombol = (id, ikon, teks, kelas = "btn-o") => `<button class="btn ${kelas}" id="${id}">${ik(ikon)}${teks}</button>`;
 const toolbar = (cariTeks, kanan) => `
@@ -361,7 +363,7 @@ const HALAMAN = {
         <div class="bt-kanan"><span class="bt-chip">${list.length} santri</span><span>${nCicil} cicilan · ${list.length - nCicil} belum bayar</span></div></section>
         <div class="flex flex-wrap items-center gap-2"><span class="text-sm font-semibold" style="color:var(--primary-text)">Isi pesan WA :</span><div class="seg" role="group" aria-label="Jenis pesan WhatsApp">${[["auto", "Otomatis"], ["sebelum", "Jatuh tempo"], ["tunggak", "Menunggak"]].map(([k, t]) => `<button data-jp="${k}" aria-pressed="${state.jenisPesan === k}" ${k === "auto" ? `title="Sekarang: ${otomatis === "sebelum" ? "sebelum jatuh tempo" : "menunggak"}"` : ""}>${t}</button>`).join("")}</div></div>` +
         (state.mode === "demo" ? notif("info", "Mode Demo", "Nomor WA contoh bersifat fiktif. Ganti dengan nomor asli sebelum mengirim.", { kecil: true }) : "");
-      $("#daftar").innerHTML = (rows.length ? tabel(["Santri", "Status", "Sisa tagihan", '<span class="block text-right">Tindakan</span>'], rows, "").replace('class="rt"', 'class="rt rt-tagih"') : `<div class="card">${kosong(fTagih.status || state.cari ? "Tidak ada tagihan yang cocok dengan filter." : "Alhamdulillah, tidak ada santri yang belum lunas pada filter ini.")}</div>`) + catatan;
+      $("#daftar").innerHTML = (rows.length ? tabel(["Santri", "Status", "Sisa tagihan", '<span class="block text-right">Tindakan</span>'], rows, "").replace('class="card overflow-hidden"><table class="rt"', 'class="card overflow-hidden kartu-tagih"><table class="rt rt-tagih"') : `<div class="card">${kosong(fTagih.status || state.cari ? "Tidak ada tagihan yang cocok dengan filter." : "Alhamdulillah, tidak ada santri yang belum lunas pada filter ini.")}</div>`) + catatan;
       $$("[data-wa]").forEach(a => a.addEventListener("click", () => { tandaiTerkirim(a.dataset.wa); a.classList.add("terkirim"); a.innerHTML = `${ik("check")}Terkirim`; }));
       $$("[data-jp]").forEach(b => b.onclick = () => { state.jenisPesan = b.dataset.jp; HALAMAN.tunggakan(); });
       pasangAksi();
