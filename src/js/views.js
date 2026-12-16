@@ -79,8 +79,9 @@ addEventListener("popstate", e => {
 
 export function render() {
   if (!state.user) return;
-  tutupSplash(); tutupProfil();
-  const belum = barisPeriode().filter(r => r.sisa).length, p = P();
+  tutupSplash(); tutupProfil(); tutupNotif();
+  const belum = barisPeriode().filter(r => r.sisa).length, p = P(), namaPendek = (p.nama || "").replace(/^PTQ\s+/i, "");
+  const notif_ = daftarNotif(), belumBaca = notif_.filter(n => !sudahDibaca(n.id)).length;
   const aktif = (id, mob) => mob && id === "lainnya" ? DI_LAINNYA.includes(state.tab) : state.tab === id;
   const nav = (daftar, mob) => daftar.map(([id, nama, ikon]) =>
     `<button class="nav-btn ${mob ? "relative rounded-xl font-semibold flex-1 flex flex-col items-center gap-1 py-2 text-[11px]" : ""}" data-tab="${id}" ${aktif(id, mob) ? 'aria-current="page"' : ""} ${mob ? "" : `title="${nama}"`}><span class="text-lg flex">${ik(ikon)}</span>${mob ? nama : `<span class="sb-teks">${nama}</span>`}${id === "tunggakan" && belum ? `<span class="num ${mob ? "badge bad absolute top-1 right-3" : "sb-hitung"}">${belum}</span>` : ""}</button>`).join("");
@@ -91,7 +92,7 @@ export function render() {
   $("#app").innerHTML = `
   <aside class="sb" aria-label="Navigasi samping">
     <button class="sb-lipat" data-lipat aria-label="${rail ? "Lebarkan" : "Ciutkan"} menu samping" title="${rail ? "Lebarkan" : "Ciutkan"} menu">${ik("lipat")}</button>
-    <div class="sb-atas">${logo(40)}<div class="sb-nama"><p class="text-[15px]">${esc(p.nama)}</p><p class="text-xs" style="color:var(--muted)">Administrasi SPP</p></div></div>
+    <div class="sb-atas">${logo(40)}<div class="sb-nama"><p class="text-[15px]">SPP PTQ</p><p class="text-xs" style="color:var(--muted)">${esc(namaPendek)}</p></div></div>
     <button class="sb-cari" data-cari-cepat title="Cari cepat (Ctrl K)">${ik("cari")}<span class="sb-teks">Cari cepat…</span><kbd class="sb-teks">Ctrl K</kbd></button>
     <div class="sb-gulir"><nav aria-label="Menu utama">${grup}</nav></div>
     <div class="sb-kartu">
@@ -100,23 +101,24 @@ export function render() {
       ${belum ? `<button class="btn btn-p w-full mt-3" data-tab="tunggakan">${ik("jam")}Lihat tagihan</button>` : ""}
     </div>
     ${belum ? `<button class="sb-bolt" data-tab="tunggakan" aria-label="${belum} santri belum lunas, buka tagihan" title="${belum} santri belum lunas">${ik("kilat")}<i></i></button>` : ""}
-    <button class="sb-profil" data-profil aria-haspopup="menu" aria-expanded="false"><span class="avatar">${inisial(state.user.nama)}</span>
-      <span class="sb-teks min-w-0 flex-1"><span class="block text-sm font-semibold truncate" style="color:var(--head)">${esc(state.user.nama)}</span><span class="block text-xs" style="color:var(--muted)">${boleh() ? "Bendahara" : "Hanya lihat"}${state.mode === "demo" ? ", Mode Demo" : ""}</span></span>
-      <span class="sb-teks" style="color:var(--muted)">${ik("kanan")}</span></button>
+    <button class="sb-profil" data-profil aria-haspopup="menu" aria-expanded="false"><span class="ava-ikon" aria-hidden="true">${ik("orang")}</span>
+      <span class="sb-teks min-w-0 flex-1"><span class="block text-sm font-semibold truncate" style="color:var(--head)">${esc(state.user.nama)}</span><span class="block text-xs" style="color:var(--muted)">${boleh() ? "Bendahara" : "Hanya lihat"}${state.mode === "demo" ? " (Demo)" : ""}</span></span>
+      <span class="sb-teks" style="color:var(--muted)">${ik("titik3")}</span></button>
   </aside>
   <div class="shell pb-28 lg:pb-10">
     <header class="kisi lg:hidden px-4 py-3.5 flex items-center gap-3 rounded-b-[24px]">
-      ${logo(38, "gelap")}<div class="min-w-0 flex-1"><p class="display font-bold truncate leading-tight">${esc(p.nama)}</p><p class="text-xs opacity-80 truncate">${boleh() ? "Bendahara" : "Pimpinan (hanya lihat)"}${state.mode === "demo" ? ", Mode Demo" : ""}</p></div>
-      <button class="btn btn-ghost" data-keluar aria-label="Keluar">${ik("keluar")}</button>
+      ${logo(38, "gelap")}<div class="min-w-0 flex-1"><p class="display font-bold truncate leading-tight">SPP PTQ</p><p class="text-xs opacity-80 truncate">${esc(namaPendek)}</p></div>
+      ${tombolBel(belumBaca)}
     </header>
     <main class="p-4 lg:p-8 space-y-5 max-w-7xl mx-auto">
       <div class="flex flex-col xl:flex-row xl:items-end justify-between gap-4">
-        <div><h1 class="judul-halaman">${JUDUL[state.tab]}</h1><p class="sub-halaman">${SUB[state.tab] || ""}</p></div>
-        ${filter ? `<div class="flex flex-wrap gap-2 items-center">
-          <div class="ada-ikon">${ik("kalender")}<select id="f-bulan" class="inp" style="width:11rem" aria-label="Bulan">${BULAN.map((b, i) => `<option value="${i + 1}" ${sel(i + 1, state.bulan)}>${b}</option>`).join("")}</select></div>
-          <select id="f-tahun" class="inp num" style="width:6.5rem" aria-label="Tahun">${tahunList.map(y => `<option ${sel(y, state.tahun)}>${y}</option>`).join("")}</select>
-          ${pakaiJenjang ? `<div class="seg" role="group" aria-label="Jenjang">${["Semua", "SMP", "SMK"].map(j => `<button data-jenjang="${j}" aria-pressed="${state.jenjang === j}">${j}</button>`).join("")}</div>` : ""}
-        </div>` : ""}
+        <div><h1 class="judul-halaman">${state.tab === "dashboard" ? 'Ringkasan<span class="hidden lg:inline"> Keuangan</span>' : JUDUL[state.tab]}</h1><p class="sub-halaman">${SUB[state.tab] || ""}</p></div>
+        <div class="flex flex-wrap gap-2 items-center xl:justify-end hdr-aksi">
+          ${filter ? `${pakaiJenjang ? `<select id="f-kelas" class="inp pil-kelas" aria-label="Pilih kelas">${opsiKelas()}</select>` : ""}
+          <div class="pil-periode">${ik("kalender")}<select id="f-bulan" aria-label="Bulan">${BULAN.map((b, i) => `<option value="${i + 1}" ${sel(i + 1, state.bulan)}>${b}</option>`).join("")}</select><select id="f-tahun" class="num" aria-label="Tahun">${tahunList.map(y => `<option ${sel(y, state.tahun)}>${y}</option>`).join("")}</select></div>` : ""}
+          ${state.tab === "tunggakan" ? tombol("rekap", "cetak", "Cetak Laporan", "btn-p") : ""}
+          <span class="hidden lg:contents">${tombolBel(belumBaca)}</span>
+        </div>
       </div>
       <div id="isi" class="space-y-5 ${state.anim ? "anim" : ""}"></div>
     </main>
@@ -133,7 +135,8 @@ export function render() {
   $$("[data-tab]").forEach(b => b.onclick = () => pindah(b.dataset.tab));
   $("#f-bulan") && ($("#f-bulan").onchange = e => { state.bulan = +e.target.value; state.anim = true; render(); });
   $("#f-tahun") && ($("#f-tahun").onchange = e => { state.tahun = +e.target.value; state.anim = true; render(); });
-  $$("[data-jenjang]").forEach(b => b.onclick = () => { state.jenjang = b.dataset.jenjang; state.anim = true; render(); });
+  $("#f-kelas") && ($("#f-kelas").onchange = e => { const v = e.target.value; if (v.startsWith("K:")) { state.kelas = v.slice(2); state.jenjang = state.kelas.split(" ")[0]; } else { state.kelas = ""; state.jenjang = v.slice(2); } state.anim = true; fSantri.hal = 1; render(); });
+  $$("[data-bel]").forEach(b => b.onclick = e => { e.stopPropagation(); bukaNotif(b); });
   $$("[data-keluar]").forEach(b => b.onclick = keluar);
   HALAMAN[state.tab]();
   if (animasi) hitungNaik();
@@ -151,10 +154,40 @@ function hitungNaik() {
 
 let popBuka = null;
 function tutupProfil() { popBuka?.remove(); popBuka = null; $("[data-profil]")?.setAttribute("aria-expanded", "false"); }
+
+/* ---------- Pemberitahuan ---------- */
+const opsiKelas = () => { const ada = [...new Set(state.santri.map(x => `${x.jenjang} ${x.kelas}`))].sort((a, b) => a.localeCompare(b, "id", { numeric: true })), nilai = state.kelas ? "K:" + state.kelas : "J:" + state.jenjang;
+  return [["J:Semua", "Pilih Kelas"], ["J:SMP", "Semua SMP"], ["J:SMK", "Semua SMK"], ...ada.map(k => ["K:" + k, k])].map(([v, t]) => `<option value="${esc(v)}" ${v === nilai ? "selected" : ""}>${esc(t)}</option>`).join(""); };
+const tombolBel = n => `<button type="button" class="tombol-bel" data-bel aria-haspopup="dialog" aria-label="Pemberitahuan${n ? `, ${n} belum dibaca` : ""}">${ik("bel")}${n ? `<b class="num">${n > 9 ? "9+" : n}</b>` : ""}</button>`;
+const sudahDibaca = id => { try { return (JSON.parse(localStorage.getItem("spp_notif_dibaca") || "[]")).includes(id); } catch { return false; } };
+const tandaiDibaca = ids => { try { localStorage.setItem("spp_notif_dibaca", JSON.stringify([...new Set([...(JSON.parse(localStorage.getItem("spp_notif_dibaca") || "[]")), ...ids])].slice(-60))); } catch { /* abaikan */ } };
+function daftarNotif() {
+  const hasil = [], pk = P(), kini = periodeKini(), tempo = selisihTempo(kini), belumKini = boleh() ? barisPeriode(kini).filter(x => x.sisa > 0) : [];
+  if (belumKini.length && tempo >= 0 && tempo <= pk.hariPengingat) hasil.push({ id: `tempo-${kini}`, tipe: "info", judul: `SPP ${namaPeriode(kini)} jatuh tempo ${tempo === 0 ? "hari ini" : tempo === 1 ? "besok" : `${tempo} hari lagi`}`, isi: `${belumKini.length} santri belum lunas. Kirim pengingat sopan ke wali.`, aksi: "Kirim pengingat", fn: () => formWAMassal(kini, "sebelum") });
+  else if (belumKini.length && tempo < 0) hasil.push({ id: `lewat-${kini}`, tipe: "warn", judul: `SPP ${namaPeriode(kini)} sudah lewat jatuh tempo`, isi: `${belumKini.length} santri belum lunas.`, aksi: "Lihat tagihan", fn: () => pindah("tunggakan") });
+  const u = umurTunggakan(periode()); if (u.b4?.n) hasil.push({ id: `lama-${periode()}-${u.b4.n}`, tipe: "bad", judul: `${u.b4.n} santri menunggak lebih dari 3 bulan`, isi: `Total ${rp(u.b4.rp)}. Sebaiknya hubungi wali secara langsung.`, aksi: "Lihat tagihan", fn: () => pindah("tunggakan") });
+  if (boleh() && !(pk.alamat && pk.bendahara)) hasil.push({ id: "identitas", tipe: "warn", judul: "Lengkapi identitas pondok", isi: "Alamat dan nama bendahara belum diisi, jadi kop dan tanda tangan kwitansi masih kosong.", aksi: "Buka pengaturan", fn: () => pindah("pengaturan") });
+  if (state.mode === "demo") hasil.push({ id: "demo", tipe: "info", judul: "Mode Demo aktif", isi: "Data hanya tersimpan di browser ini. Jangan dipakai untuk uang sungguhan." });
+  return hasil;
+}
+let popNotif = null;
+function tutupNotif() { popNotif?.remove(); popNotif = null; $$("[data-bel]").forEach(b => b.setAttribute("aria-expanded", "false")); }
+function bukaNotif(btn) {
+  if (popNotif) return tutupNotif();
+  const daftar = daftarNotif(), el = document.createElement("div"); el.className = "pop pop-notif"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Pemberitahuan");
+  el.innerHTML = `<div class="kepala"><b class="display">Pemberitahuan</b><span class="text-xs" style="color:var(--muted)">${daftar.length} item</span></div>
+    ${daftar.length ? daftar.map((n, i) => `<div class="notif-item ${n.tipe}"><span class="ikon-kotak ${n.tipe === "bad" ? "merah" : n.tipe === "warn" ? "kuning" : "info"}">${ik(n.tipe === "info" ? "kilat" : "awas")}</span><div class="min-w-0 flex-1"><p class="font-semibold text-sm leading-snug">${esc(n.judul)}</p><p class="text-xs mt-0.5" style="color:var(--muted)">${esc(n.isi)}</p>${n.aksi ? `<button class="btn btn-o mt-2" data-n="${i}">${esc(n.aksi)}</button>` : ""}</div></div>`).join("") : `<p class="p-5 text-sm text-center" style="color:var(--muted)">Tidak ada pemberitahuan. Semua aman, alhamdulillah.</p>`}`;
+  document.body.append(el); popNotif = el; btn.setAttribute("aria-expanded", "true");
+  const r = btn.getBoundingClientRect(), lebar = Math.min(380, innerWidth - 24); el.style.width = lebar + "px"; el.style.top = Math.min(r.bottom + 8, innerHeight - 120) + "px"; el.style.left = Math.max(12, Math.min(r.right - lebar, innerWidth - lebar - 12)) + "px";
+  $$("[data-n]", el).forEach(b => b.onclick = () => { const n = daftar[+b.dataset.n]; tutupNotif(); n.fn(); });
+  tandaiDibaca(daftar.map(n => n.id)); $$("[data-bel] b").forEach(x => x.remove());
+}
+document.addEventListener("click", e => { if (popNotif && !popNotif.contains(e.target) && !e.target.closest("[data-bel]")) tutupNotif(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && popNotif) tutupNotif(); });
 function bukaProfil(btn) {
   if (popBuka) return tutupProfil();
   const el = document.createElement("div"); el.className = "pop"; el.setAttribute("role", "menu");
-  el.innerHTML = `<div class="kepala"><span class="avatar">${inisial(state.user.nama)}</span><div class="min-w-0"><p class="font-semibold text-sm truncate" style="color:var(--head)">${esc(state.user.nama)}</p><p class="text-xs" style="color:var(--muted)">${boleh() ? "Bendahara" : "Pimpinan, hanya lihat"}${state.mode === "demo" ? ", Mode Demo" : ""}</p></div></div>
+  el.innerHTML = `<div class="kepala"><span class="ava-ikon" aria-hidden="true">${ik("orang")}</span><div class="min-w-0"><p class="font-semibold text-sm truncate" style="color:var(--head)">${esc(state.user.nama)}</p><p class="text-xs" style="color:var(--muted)">${boleh() ? "Bendahara" : "Pimpinan, hanya lihat"}${state.mode === "demo" ? ", Mode Demo" : ""}</p></div></div>
     <button role="menuitem" data-ke="pengaturan">${ik("setelan")}Pengaturan</button><hr><button role="menuitem" data-ke-keluar>${ik("keluar")}Keluar</button>`;
   document.body.append(el); popBuka = el; btn.setAttribute("aria-expanded", "true");
   el.querySelector("[data-ke]").onclick = () => { tutupProfil(); pindah("pengaturan"); };
@@ -188,7 +221,7 @@ function pasangAksi() {
 }
 
 /* ===================== Halaman ===================== */
-const fTagih = { status: "", pilih: new Set() };
+const fTagih = { status: "" };
 const fSantri = { kelas: "", beasiswa: "semua", hal: 1 };
 const HALAMAN = {
   dashboard() {
@@ -201,7 +234,7 @@ const HALAMAN = {
         `<button class="bintang" style="--i:${Math.min(i++, 40)}" data-bintang="${esc(x.s.nis)}" aria-pressed="false" title="${esc(x.s.nama)}: ${x.status}" aria-label="${esc(x.s.nama)}: ${x.status}"><svg viewBox="0 0 24 24"><polygon class="${x.status === "Lunas" ? "s-lunas" : x.status === "Cicilan" ? "s-cicil" : "s-belum"}" points="${TITIK}" stroke-width="1"/></svg></button>`).join("")}</div></div>` : "";
     }).join("");
     const { d } = deretKpi(p), lalu = d[d.length - 2], target = P().targetLancar;
-    const spark = (nilai, warna = "#2563EB") => {
+    const spark = (nilai, warna = "#5E00F8") => {
       const w = 84, h = 30, mx = Math.max(...nilai), mn = Math.min(...nilai), rg = mx - mn || 1;
       const t = nilai.map((x, i) => [i / (nilai.length - 1) * (w - 6) + 3, h - 4 - (x - mn) / rg * (h - 8)]);
       return `<svg class="spark" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline points="${t.map(q => q.map(n => n.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="${warna}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${t.at(-1)[0].toFixed(1)}" cy="${t.at(-1)[1].toFixed(1)}" r="3" fill="${warna}"/></svg>`;
@@ -214,10 +247,11 @@ const HALAMAN = {
       if (sel === 0) return `<span class="delta net">tetap</span>`;
       return `<span class="delta ${(sel > 0) === naikBaik ? "baik" : "buruk"}" title="Dibandingkan dengan seluruh bulan lalu">${sel > 0 ? "▲" : "▼"} ${Math.abs(sel)}${poin ? " poin" : "%"}</span>`;
     };
-    const kpi = ({ judul, nilai, angka, uang, ket, kanan, dl, sp, ke, hitung = true, kelas = "" }) => `<button type="button" class="card lift kpi text-left min-w-0 ${kelas}" data-ke="${ke}" aria-label="${judul}, buka rincian">
-      <span class="flex items-start justify-between gap-2"><span class="text-xs sm:text-sm font-semibold" style="color:var(--muted)">${judul}</span>${kanan}</span>
-      <span class="display num block text-lg sm:text-2xl font-extrabold mt-2 break-words" ${hitung ? `data-hitung="${angka}" ${uang ? 'data-rp="1"' : ""}` : ""}>${nilai}</span>
-      <span class="flex items-end justify-between gap-2 mt-1.5"><span class="min-w-0"><span class="block">${dl}<span class="text-[11px] ml-1 hidden sm:inline whitespace-nowrap" style="color:var(--muted)">vs bulan lalu</span></span><span class="num block text-xs mt-0.5 break-words" style="color:var(--muted)">${ket}</span></span>${sp}</span></button>`;
+    const kpi = ({ judul, nilai, angka, uang, ket, kanan, dl, ke, hitung = true, kelas = "" }) => `<button type="button" class="card lift kpi text-left min-w-0 ${kelas}" data-ke="${ke}" aria-label="${judul}, buka rincian">
+      <span class="flex items-start justify-between gap-2"><span class="kpi-judul">${judul}</span>${kanan}</span>
+      <span class="display num block kpi-nilai" ${hitung ? `data-hitung="${angka}" ${uang ? 'data-rp="1"' : ""}` : ""}>${nilai}</span>
+      <span class="num block kpi-ket">${ket}</span>
+      <span class="block mt-2">${dl}</span></button>`;
     const warnaLancar = r.persen >= target ? "#0F7B4B" : r.persen >= target - 15 ? "#F5A524" : "#EF4444";
     const status = r.persen >= target ? "Target tercapai" : `Target ${target}%`;
     const umur = umurTunggakan(p), selTempo = selisihTempo(periodeKini()), pk = P();
@@ -225,22 +259,17 @@ const HALAMAN = {
     const kotak = (n, c = "") => `<span class="ikon-kotak grid ${c}">${ik(n)}</span>`;
     const bulan6 = [-5, -4, -3, -2, -1, 0].map(n => { const q = geser(p, n); return { q, v: jumlahkan(kasBulan(q)) }; });
     const maks = Math.max(1, ...bulan6.map(x => x.v));
-    const metode = [["Tunai", "uang", "#2563EB"], ["Transfer BSI", "dompet", "#0B1B3F"], ["QRIS", "qr", "#60A5FA"]].map(([nama, ikon, warna]) => ({ nama, ikon, warna, v: jumlahkan(r.kas.filter(t => t.metode === nama)) }));
+    const metode = [["Tunai", "uang", "#5E00F8"], ["Transfer BSI", "dompet", "#2B0A6B"], ["QRIS", "qr", "#A78BFA"]].map(([nama, ikon, warna]) => ({ nama, ikon, warna, v: jumlahkan(r.kas.filter(t => t.metode === nama)) }));
     const terbaru = r.kas.slice().sort((a, b) => b.tanggal.localeCompare(a.tanggal) || b.id.localeCompare(a.id)).slice(0, 5);
     const besar = r.rows.filter(x => x.sisa).map(x => ({ ...x, total: bulanTunggak(x.s).reduce((a, y) => a + y.sisa, 0) })).sort((a, b) => b.total - a.total).slice(0, 5);
     const identitasKosong = boleh() && !(P().alamat && P().bendahara);
 
     $("#isi").innerHTML = `
-      ${identitasKosong ? notif("warn", "Lengkapi identitas pondok", "Alamat pondok dan nama bendahara belum diisi, sehingga kop dan tanda tangan kwitansi masih kosong.", { aksi: `<button class="btn btn-p" id="ke-setelan">Lengkapi sekarang</button>`, kecil: false }) : ""}
-      ${pengingat.length ? notif("info", `SPP ${namaPeriode(periodeKini())} jatuh tempo ${selTempo === 0 ? "hari ini" : selTempo === 1 ? "besok" : `${selTempo} hari lagi`}`, `${pengingat.length} santri belum lunas. Kirim pengingat sopan ke wali sebelum jatuh tempo.`, { aksi: `<button class="btn btn-wa" id="ingat">${ik("chat")}Kirim pengingat</button>`, kecil: false }) : ""}
       <section class="hero kisi p-5 sm:p-7 flex flex-col gap-5">
-        <svg width="0" height="0" class="absolute" aria-hidden="true"><defs><linearGradient id="setengah"><stop offset="50%" stop-color="#fff"/><stop offset="50%" stop-color="#fff" stop-opacity=".06"/></linearGradient></defs></svg>
         <span class="chip-gelap">SPP / ${namaPeriode(p).toUpperCase()}</span>
-        <h2 class="text-2xl sm:text-4xl font-extrabold leading-tight">${r.aktif ? `${r.lunas} dari ${r.aktif} santri sudah melunasi SPP` : "Belum ada tagihan pada periode ini"}</h2>
-        <div><div class="flex items-center justify-between text-sm font-semibold mb-2"><span>Tingkat pelunasan</span><b class="num">${persenRp}%</b></div>
-          <div class="meter"><i style="width:${persenRp}%"></i></div>
-          <p class="num text-xs mt-2 opacity-80">${rp(r.terbayar)} terkumpul dari tagihan ${rp(r.tagihan)}</p></div>
-        <div class="flex flex-wrap gap-2">${tombol("lihat", "jam", "Lihat yang belum lunas", "btn-w")}${tombol("rekap", "cetak", "Cetak laporan", "btn-ghost")}</div>
+        <h2 class="text-xl sm:text-4xl font-extrabold leading-tight">${r.aktif ? `${r.lunas} dari ${r.aktif} santri sudah melunasi SPP` : "Belum ada tagihan pada periode ini"}</h2>
+        <div><div class="flex items-center justify-between text-sm font-semibold mb-2"><span>Tingkat pelunasan</span><b class="num">${r.persen}%</b></div>
+          <div class="meter"><i style="width:${r.persen}%"></i></div></div>
       </section>
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         ${kpi({ judul: "SPP diterima", nilai: rp(r.masukSpp), angka: r.masukSpp, uang: true, ket: `Target ${rp(r.tagihan)}`, kanan: kotak("dompet"), dl: delta(r.masukSpp, lalu.masuk), sp: "", ke: "transaksi" })}
@@ -270,15 +299,6 @@ const HALAMAN = {
           ${terbaru.length ? terbaru.map(t => `<div class="baris-daftar"><span class="ikon-kotak hijau">${ik("check")}</span><div class="min-w-0 flex-1"><p class="text-sm font-semibold break-words">${esc(t.nama)}</p><p class="num text-xs" style="color:var(--muted)">${tgl(t.tanggal)}, ${esc(labelTrx(t))}, ${esc(t.metode)}</p></div><b class="num text-sm whitespace-nowrap">${rp(t.jumlah)}</b></div>`).join("") : kosong("Belum ada pembayaran bulan ini.")}</section>
         <section class="card p-5 order-1 lg:order-2"><h2 class="judul-kartu mb-2">Tunggakan SPP terbesar</h2>
           ${besar.length ? besar.map(x => `<div class="baris-daftar"><span class="ava-ikon" aria-hidden="true">${ik("orang")}</span><div class="min-w-0 flex-1"><p class="text-sm font-semibold break-words">${esc(x.s.nama)}</p><p class="text-xs" style="color:var(--muted)">${esc(x.s.jenjang)} - ${esc(x.s.kelas)}</p></div><b class="num text-sm whitespace-nowrap" style="color:var(--bad)">${rp(x.total)}</b></div>`).join("") : kosong("Tidak ada tunggakan. Alhamdulillah.")}</section>
-      </div>
-      <div class="grid lg:grid-cols-[1.25fr_1fr] gap-4">
-        <section class="hero kisi p-5"><div class="panel-kaca p-4 space-y-3">
-          <div class="flex flex-wrap justify-between gap-2"><h3 class="font-bold">Peta pelunasan</h3>
-            <p class="flex gap-3 text-[11px] opacity-85"><span>● Lunas</span><span>◐ Cicilan</span><span>○ Belum</span></p></div>
-          <div class="space-y-3 max-h-56 overflow-auto p-1">${peta || '<p class="text-sm opacity-70">Tidak ada santri.</p>'}</div>
-          <div id="info-bintang" class="num text-xs min-h-[40px] flex items-center justify-between gap-2" style="color:#DCE8FF" aria-live="polite">Pilih bintang untuk melihat santri.</div></div></section>
-        <section class="card p-5"><div class="flex items-center justify-between mb-3"><h2 class="judul-kartu">Biaya lain</h2><button class="btn btn-o" id="ke-biaya">Lihat semua</button></div>
-          ${r.biayaBelum ? `<p class="display num text-2xl font-extrabold" style="color:var(--bad)">${rp(r.biayaSisa)}</p><p class="text-sm" style="color:var(--muted)">${r.biayaBelum} tagihan belum lunas (seragam, kegiatan, dan lainnya)</p>` : `<p class="text-sm" style="color:var(--muted)">Tidak ada tagihan biaya lain yang menunggu.</p>`}</section>
       </div>`;
     klik("rekap", () => bukaLaporan("lengkap")); klik("lihat", () => pindah("tunggakan")); klik("ke-kas", () => pindah("kas")); klik("ke-biaya", () => pindah("biaya")); klik("ke-setelan", () => pindah("pengaturan")); klik("ingat", () => formWAMassal(periodeKini(), "sebelum"));
     $$("[data-ke]").forEach(b => b.onclick = () => pindah(b.dataset.ke));
@@ -291,19 +311,16 @@ const HALAMAN = {
   },
 
   santri() {
-    const kelasAda = [...new Set(state.santri.map(x => `${x.jenjang} ${x.kelas}`))].sort((a, b) => a.localeCompare(b, "id", { numeric: true }));
-    const pilKelas = `<select id="f-kelas" class="inp inp-ringkas" aria-label="Pilih kelas"><option value="">Pilih Kelas</option>${kelasAda.map(k => `<option ${k === fSantri.kelas ? "selected" : ""}>${esc(k)}</option>`).join("")}</select>`;
     $("#isi").innerHTML = toolbar("Cari nama, NIS, kelas, wali…",
-      tombol("ekspor", "unduh", "Ekspor") + (boleh() ? tombol("impor", "unggah", "Impor") + tombol("naik", "topi", "Naik kelas") : "") + pilKelas + (boleh() ? tombol("tambah", "tambah", "Tambah Santri", "btn-p") : ""));
+      tombol("ekspor", "unduh", "Ekspor") + (boleh() ? tombol("impor", "unggah", "Impor") + tombol("naik", "topi", "Naik kelas") : "") + (boleh() ? tombol("tambah", "tambah", "Tambah Santri", "btn-p") : ""));
     klik("ekspor", eksporSantri); klik("impor", formImpor); klik("naik", formNaikKelas); klik("tambah", () => formSantri());
-    $("#f-kelas").onchange = e => { fSantri.kelas = e.target.value; fSantri.hal = 1; HALAMAN.santri(); };
     const rantai = `<div class="seg seg-baris" role="group" aria-label="Jenis tagihan">${[["semua", "Semua"], ["non", "Non beasiswa"], ["beasiswa", "Beasiswa"]].map(([k, t]) => `<button type="button" data-fb="${k}" aria-pressed="${fSantri.beasiswa === k}">${t}</button>`).join("")}</div>`;
     $("#daftar").insertAdjacentHTML("beforebegin", rantai);
     $$("[data-fb]").forEach(b => b.onclick = () => { fSantri.beasiswa = b.dataset.fb; fSantri.hal = 1; HALAMAN.santri(); });
     const UKURAN = 9;
     pasangCari(() => {
       const p = periode();
-      const semua = state.santri.filter(s => sesuaiJenjang(s) && cocok(s) && (!fSantri.kelas || `${s.jenjang} ${s.kelas}` === fSantri.kelas)
+      const semua = state.santri.filter(s => sesuaiJenjang(s) && cocok(s)
         && (fSantri.beasiswa === "semua" || (fSantri.beasiswa === "beasiswa") === (rincian(s, p).potongan > 0))).sort((a, b) => a.nis.localeCompare(b.nis));
       const total = semua.length, hal = Math.min(Math.max(fSantri.hal, 1), Math.max(1, Math.ceil(total / UKURAN))); fSantri.hal = hal;
       const tampil = semua.slice((hal - 1) * UKURAN, hal * UKURAN);
@@ -329,37 +346,32 @@ const HALAMAN = {
 
   tunggakan() {
     const statusSel = `<select id="f-status" class="inp inp-ringkas" aria-label="Filter status">${[["", "Semua status"], ["Belum Bayar", "Belum Bayar"], ["Cicilan", "Cicilan"]].map(([v, t]) => `<option value="${v}" ${v === fTagih.status ? "selected" : ""}>${t}</option>`).join("")}</select>`;
-    $("#isi").innerHTML = toolbar("Cari nama atau NIS…", `<button class="btn btn-p" id="wa-massal">${ik("chat")}<span id="wm-label">Kirim Masal</span></button>` + statusSel + tombol("ekspor", "unduh", "Ekspor") + tombol("rekap", "cetak", "Cetak Laporan"));
+    $("#isi").innerHTML = `<div id="tagih-atas" class="space-y-4"></div>
+      <div class="baris-cari"><div class="ada-ikon">${ik("cari")}<input id="cari" class="inp" type="search" placeholder="Cari nama atau NIS…" value="${esc(state.cari)}" aria-label="Cari"></div>
+        <button class="btn btn-p" id="wa-massal">${ik("chat")}Kirim Masal</button>${statusSel}${tombol("ekspor", "unduh", "Ekspor")}</div>
+      <div id="daftar" class="space-y-4"></div>`;
     klik("rekap", () => bukaLaporan("rekap")); klik("ekspor", eksporRekap);
     $("#f-status").onchange = e => { fTagih.status = e.target.value; HALAMAN.tunggakan(); };
+    $("#wa-massal").onclick = () => formWAMassal(periode(), state.jenisPesan);
     pasangCari(() => {
       const list = barisPeriode().filter(r => r.sisa > 0 && cocok(r.s) && (!fTagih.status || r.status === fTagih.status)), { tampil, catatan } = potong(list);
       const nCicil = list.filter(r => r.status === "Cicilan").length, otomatis = jenisOtomatis(periode());
-      const awalPilih = new Set([...fTagih.pilih].filter(n => list.some(r => r.s.nis === n)));
-      fTagih.pilih = awalPilih;
       const rows = tampil.map(r => { const lain = bulanTunggak(r.s).length, tandai = sudahTerkirim(r.s.nis);
-        return `<tr class="${awalPilih.has(r.s.nis) ? "dipilih" : ""}">
-        <td data-l="" class="sel-santri"><label class="cek-baris"><input type="checkbox" class="chk" data-pilih="${esc(r.s.nis)}" ${awalPilih.has(r.s.nis) ? "checked" : ""} aria-label="Pilih ${esc(r.s.nama)}"></label><span class="ava-ikon" aria-hidden="true">${ik("orang")}</span>
+        return `<tr>
+        <td data-l="" class="sel-santri"><span class="ava-ikon" aria-hidden="true">${ik("orang")}</span>
           <div class="min-w-0"><p class="font-semibold leading-snug break-words">${esc(r.s.nama)}</p><p class="num text-xs" style="color:var(--muted)">${esc(r.s.nis)} · ${esc(r.s.jenjang)} ${esc(r.s.kelas)}${lain > 1 ? ` · ${lain} bulan` : ""}</p></div></td>
         <td data-l="Status">${badge(r.status)}</td>
         <td data-l="Sisa tagihan" class="num font-bold">${rp(r.sisa)}</td>
         <td data-l="" class="aksi-tagih">${tautanWA(r, periode(), state.jenisPesan === "auto" ? undefined : state.jenisPesan, tandai)}${boleh() ? `<button class="btn btn-p" data-bayar="${esc(r.s.nis)}">Bayar SPP</button>` : ""}</td></tr>`; });
-      const semuaTercentang = tampil.length && tampil.every(r => awalPilih.has(r.s.nis));
-      const head = [`<span class="flex items-center gap-3"><label class="cek-baris"><input type="checkbox" class="chk" id="t-semua" ${semuaTercentang ? "checked" : ""} aria-label="Pilih semua santri di daftar"></label>Santri</span>`, "Status", "Sisa tagihan", '<span class="block text-right">Tindakan</span>'];
-      $("#daftar").innerHTML = `<section class="kisi hero banner-tagih" aria-label="Ringkasan sisa tagihan"><span class="ikon-kaca">${ik("struk")}</span>
+      $("#tagih-atas").innerHTML = `<section class="kisi hero banner-tagih" aria-label="Ringkasan sisa tagihan"><span class="ikon-kaca">${ik("struk")}</span>
         <div class="bt-isi"><p class="bt-eyebrow">Sisa tagihan / ${namaPeriode(periode())}</p><p class="display num bt-nilai">${rp(list.reduce((a, r) => a + r.sisa, 0))}</p></div>
         <div class="bt-kanan"><span class="bt-chip">${list.length} santri</span><span>${nCicil} cicilan · ${list.length - nCicil} belum bayar</span></div></section>
         <div class="flex flex-wrap items-center gap-2"><span class="text-sm font-semibold" style="color:var(--primary-text)">Isi pesan WA :</span><div class="seg" role="group" aria-label="Jenis pesan WhatsApp">${[["auto", "Otomatis"], ["sebelum", "Jatuh tempo"], ["tunggak", "Menunggak"]].map(([k, t]) => `<button data-jp="${k}" aria-pressed="${state.jenisPesan === k}" ${k === "auto" ? `title="Sekarang: ${otomatis === "sebelum" ? "sebelum jatuh tempo" : "menunggak"}"` : ""}>${t}</button>`).join("")}</div></div>` +
-        (state.mode === "demo" ? notif("info", "Mode Demo", "Nomor WA contoh bersifat fiktif. Ganti dengan nomor asli sebelum mengirim.") : "") +
-        (rows.length ? tabel(head, rows, "").replace('class="rt"', 'class="rt rt-tagih"') : `<div class="card">${kosong(fTagih.status || state.cari ? "Tidak ada tagihan yang cocok dengan filter." : "Alhamdulillah, tidak ada santri yang belum lunas pada filter ini.")}</div>`) + catatan;
-      const labelMasal = () => { $("#wm-label").textContent = fTagih.pilih.size ? `Kirim Masal (${fTagih.pilih.size})` : "Kirim Masal"; };
-      labelMasal();
-      $("#wa-massal").onclick = () => formWAMassal(periode(), state.jenisPesan, [...fTagih.pilih]);
-      $$("[data-pilih]").forEach(c => c.onchange = () => { c.checked ? fTagih.pilih.add(c.dataset.pilih) : fTagih.pilih.delete(c.dataset.pilih); c.closest("tr").classList.toggle("dipilih", c.checked); const sa = $("#t-semua"); if (sa) sa.checked = tampil.every(r => fTagih.pilih.has(r.s.nis)); labelMasal(); });
-      $("#t-semua")?.addEventListener("change", e => { tampil.forEach(r => e.target.checked ? fTagih.pilih.add(r.s.nis) : fTagih.pilih.delete(r.s.nis)); $$("[data-pilih]").forEach(c => { c.checked = e.target.checked; c.closest("tr").classList.toggle("dipilih", c.checked); }); labelMasal(); });
+        (state.mode === "demo" ? notif("info", "Mode Demo", "Nomor WA contoh bersifat fiktif. Ganti dengan nomor asli sebelum mengirim.", { kecil: true }) : "");
+      $("#daftar").innerHTML = (rows.length ? tabel(["Santri", "Status", "Sisa tagihan", '<span class="block text-right">Tindakan</span>'], rows, "").replace('class="rt"', 'class="rt rt-tagih"') : `<div class="card">${kosong(fTagih.status || state.cari ? "Tidak ada tagihan yang cocok dengan filter." : "Alhamdulillah, tidak ada santri yang belum lunas pada filter ini.")}</div>`) + catatan;
       $$("[data-wa]").forEach(a => a.addEventListener("click", () => { tandaiTerkirim(a.dataset.wa); a.classList.add("terkirim"); a.innerHTML = `${ik("check")}Terkirim`; }));
-      pasangAksi();
       $$("[data-jp]").forEach(b => b.onclick = () => { state.jenisPesan = b.dataset.jp; HALAMAN.tunggakan(); });
+      pasangAksi();
     });
   },
 

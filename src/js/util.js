@@ -147,5 +147,5 @@ export const pilihanTema = () => storage.get("spp_tema") || "auto";
 export function terapkanTema(pil = pilihanTema()) {
   const gelap = pil === "gelap" || (pil === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.dataset.tema = gelap ? "gelap" : "terang";
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", gelap ? "#0A1020" : "#2563EB");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", gelap ? "#0C0820" : "#5E00F8");
 }

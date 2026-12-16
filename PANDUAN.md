@@ -109,3 +109,9 @@ Token ada di bagian atas `src/base.css` (warna, radius, elevasi, fokus). Warna m
 8. **Perbarui aplikasi.** Timpa semua berkas kecuali `config.js`, lalu muat ulang sekali agar versi baru dipakai.
 9. **Hosting.** Pakai HTTPS (Firebase Hosting atau Hostinger dengan SSL). PWA, tombol Bagikan, dan Play Store (TWA) butuh HTTPS.
 10. **Rencana cadangan koneksi.** Aplikasi butuh internet pada mode Firebase. Siapkan buku kas kertas bila sinyal hilang.
+
+## Pembaruan v3.4
+- Palet warna diganti ke violet mengikuti frame terbaru (token ada di `:root` pada `src/base.css`).
+- Filter "Pilih Kelas" menggantikan tombol SMP/SMK di header; periode (bulan dan tahun) ada dalam satu kotak.
+- Ikon lonceng menampilkan pemberitahuan: jatuh tempo, tunggakan lebih dari 3 bulan, identitas pondok belum lengkap, dan Mode Demo. Penanda "sudah dibaca" disimpan per perangkat.
+- Beranda tidak lagi menampilkan Peta pelunasan dan Biaya lain. Biaya lain tetap bisa dibuka dari menu Lainnya.

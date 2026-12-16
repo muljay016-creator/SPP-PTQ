@@ -4,7 +4,7 @@ import { storage, pad, geser, namaPeriode, netoTarif, hariIni } from "./util.js"
 const CFG = window.SPP_CONFIG || {};
 export const firebaseConfig = CFG.firebaseConfig || { apiKey: "ISI_API_KEY" };
 export const FIREBASE_VERSION = CFG.firebaseVersion || "10.14.1";
-export const VERSI_APP = "3.3.0";
+export const VERSI_APP = "3.4.0";
 const AWAL = { nama: "PTQ Imam Ath Thobari", alamat: "", kontak: "", kota: "", bendahara: "", pimpinan: "", rekeningBSI: "", jatuhTempo: 10, hariPengingat: 3, targetLancar: 90, tplTunggak: "", tplSebelum: "", tplBiaya: "", tplKwitansi: "", urlAplikasi: "", logo: "", stempel: "", ttd: "", ...(CFG.pengaturanAwal || {}) };
 
 export const configTerisi = !String(firebaseConfig.apiKey).startsWith("ISI_");
@@ -12,7 +12,7 @@ export const state = {
   anim: true, mode: configTerisi ? (storage.get("spp_mode") || "firebase") : "demo",
   user: null, tab: "dashboard", santri: [], trx: [], biaya: [], pengeluaran: [], pengaturan: null,
   cari: "", statusBiaya: "belum", jenisPesan: "auto", pesan: "", cek: null,
-  bulan: new Date().getMonth() + 1, tahun: new Date().getFullYear(), jenjang: "Semua"
+  bulan: new Date().getMonth() + 1, tahun: new Date().getFullYear(), jenjang: "Semua", kelas: ""
 };
 const kunciCache = () => `spp_pengaturan_${state.mode}`;
 try { state.pengaturan = JSON.parse(storage.get(kunciCache()) || "null"); } catch { state.pengaturan = null; }
@@ -23,7 +23,7 @@ export const periode = () => `${state.tahun}-${pad(state.bulan)}`;
 export const boleh = () => state.user?.role === "bendahara";
 export const sah = () => state.trx.filter(t => t.status === "sah");
 export const jenjangDari = nis => state.santri.find(s => s.nis === nis)?.jenjang;
-export const sesuaiJenjang = s => state.jenjang === "Semua" || s.jenjang === state.jenjang;
+export const sesuaiJenjang = s => (state.jenjang === "Semua" || s.jenjang === state.jenjang) && (!state.kelas || `${s.jenjang} ${s.kelas}` === state.kelas);
 
 /* ---------- SPP ---------- */
 export const ditagih = (s, p) => p >= s.mulai && (!s.keluar || p <= s.keluar);
@@ -45,7 +45,7 @@ export function bulanTunggak(s, sampai = periode()) {
 
 /* ---------- Transaksi, biaya lain, kas ---------- */
 export const labelTrx = t => t.jenis === "lain" ? (t.label || "Biaya lain") : `SPP ${namaPeriode(t.periode)}`;
-export const kasBulan = (p, semua = false) => sah().filter(t => t.tanggal.startsWith(p) && (semua || state.jenjang === "Semua" || jenjangDari(t.nis) === state.jenjang));
+export const kasBulan = (p, semua = false) => sah().filter(t => t.tanggal.startsWith(p) && (semua || ((state.jenjang === "Semua" || jenjangDari(t.nis) === state.jenjang) && (!state.kelas || state.santri.some(x => x.nis === t.nis && `${x.jenjang} ${x.kelas}` === state.kelas)))));
 export const pengeluaranBulan = p => state.pengeluaran.filter(x => x.status !== "batal" && x.tanggal.startsWith(p));
 export const jumlahkan = a => a.reduce((x, t) => x + t.jumlah, 0);
 

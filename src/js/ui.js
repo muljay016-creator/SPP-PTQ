@@ -4,6 +4,8 @@ import { $, $$, esc } from "./util.js";
 import { state, P } from "./core.js";
 
 Object.assign(IKON, {
+  titik3: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+  bel: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
   beranda: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   transaksi: '<path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>',
   dokumen: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
@@ -17,19 +19,19 @@ export const ik = n => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="
 
 /* Bintang delapan (rub el hizb): lambang bawaan & penanda status santri */
 export const TITIK = Array.from({ length: 16 }, (_, i) => { const r = i % 2 ? 8.42 : 11, a = i * Math.PI / 8; return `${(12 + r * Math.cos(a)).toFixed(2)},${(12 + r * Math.sin(a)).toFixed(2)}`; }).join(" ");
-export const bintang = (ukuran = 40, warna = "#2563EB", isi = "#fff") => `<svg width="${ukuran}" height="${ukuran}" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><polygon points="${TITIK}" fill="${warna}"/><path d="M12 9.2c-1.2-.9-2.8-1-4-.5v6c1.2-.5 2.8-.4 4 .5 1.2-.9 2.8-1 4-.5v-6c-1.2-.5-2.8-.4-4 .5zm0 0v6" fill="none" stroke="${isi}" stroke-width=".9" stroke-linejoin="round"/></svg>`;
+export const bintang = (ukuran = 40, warna = "#5E00F8", isi = "#fff") => `<svg width="${ukuran}" height="${ukuran}" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><polygon points="${TITIK}" fill="${warna}"/><path d="M12 9.2c-1.2-.9-2.8-1-4-.5v6c1.2-.5 2.8-.4 4 .5 1.2-.9 2.8-1 4-.5v-6c-1.2-.5-2.8-.4-4 .5zm0 0v6" fill="none" stroke="${isi}" stroke-width=".9" stroke-linejoin="round"/></svg>`;
 
 /** Logo untuk layar. tema "terang": ubin biru bergradasi (ikon aplikasi). tema "gelap": ubin putih agar terbaca di latar biru. */
 export const logo = (ukuran = 40, tema = "terang") => {
   const g = P().logo, gelap = tema === "gelap", r = Math.round(ukuran * .28);
-  const alas = gelap ? "background:#fff;box-shadow:0 6px 16px -6px rgba(11,27,63,.5)" : "background:linear-gradient(145deg,#3B82F6,#2563EB 55%,#1236A0);box-shadow:0 8px 18px -8px rgba(37,99,235,.8)";
-  return `<span style="display:grid;place-items:center;width:${ukuran}px;height:${ukuran}px;border-radius:${r}px;${g ? "background:#fff;border:1px solid #DCE3F0;" : alas + ";"}flex:none;padding:${Math.round(ukuran * (g ? .08 : .12))}px">${g ? `<img src="${esc(g)}" alt="" style="width:100%;height:100%;object-fit:contain">` : bintang(ukuran * .76, gelap ? "#2563EB" : "#fff", gelap ? "#fff" : "#1D4ED8")}</span>`;
+  const alas = gelap ? "background:#fff;box-shadow:0 6px 16px -6px rgba(23,7,67,.5)" : "background:linear-gradient(145deg,#8B5CF6,#5E00F8 55%,#1236A0);box-shadow:0 8px 18px -8px rgba(94,0,248,.8)";
+  return `<span style="display:grid;place-items:center;width:${ukuran}px;height:${ukuran}px;border-radius:${r}px;${g ? "background:#fff;border:1px solid #DADDF5;" : alas + ";"}flex:none;padding:${Math.round(ukuran * (g ? .08 : .12))}px">${g ? `<img src="${esc(g)}" alt="" style="width:100%;height:100%;object-fit:contain">` : bintang(ukuran * .76, gelap ? "#5E00F8" : "#fff", gelap ? "#fff" : "#1D4ED8")}</span>`;
 };
 /** Logo untuk kop cetak */
 export const logoCetak = () => P().logo ? `<img class="kop-logo" src="${esc(P().logo)}" alt="">` : bintang(56, "#1D4ED8", "#ffffff");
 
 export const badge = st => `<span class="badge ${st === "Lunas" ? "ok" : st === "Cicilan" ? "warn" : "bad"}">${st}</span>`;
-export const kosong = t => `<div class="p-10 text-center text-sm" style="color:var(--muted)"><div class="flex justify-center mb-3 ">${bintang(44, "#C7D8FA", "#2563EB")}</div>${t}</div>`;
+export const kosong = t => `<div class="p-10 text-center text-sm" style="color:var(--muted)"><div class="flex justify-center mb-3 ">${bintang(44, "#CDD0FF", "#5E00F8")}</div>${t}</div>`;
 export const tabel = (head, body, pesan) => body.length
   ? `<div class="card overflow-hidden"><table class="rt"><thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${body.join("")}</tbody></table></div>`
   : `<div class="card">${kosong(pesan)}</div>`;
@@ -70,7 +72,7 @@ export async function jalankan(form, aksi, pesanGagal) {
   }
 }
 
-export function cincin(persen, ukuran = 46, warna = "#2563EB") {
+export function cincin(persen, ukuran = 46, warna = "#5E00F8") {
   const keliling = 2 * Math.PI * 26;
   return `<svg width="${ukuran}" height="${ukuran}" viewBox="0 0 64 64" aria-hidden="true" style="flex:none"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--soft-3)" stroke-width="8"/>
     ${persen ? `<circle class="cincin" cx="32" cy="32" r="26" fill="none" stroke="${warna}" stroke-width="8" stroke-linecap="round" transform="rotate(-90 32 32)" stroke-dasharray="${keliling}" stroke-dashoffset="${keliling * (1 - persen / 100)}" style="--keliling:${keliling}"/>` : ""}</svg>`;

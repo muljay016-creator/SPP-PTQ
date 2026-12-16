@@ -1,6 +1,6 @@
 /* Service worker: membuat aplikasi cepat dan bisa dibuka tanpa sinyal.
    Naikkan nomor VERSI setiap kali Anda mengganti berkas aplikasi. */
-const VERSI = "spp-v3.3.0";
+const VERSI = "spp-v3.4.0";
 const INTI = ["./", "index.html", "config.js", "manifest.webmanifest", "assets/app.js", "assets/app.css", "assets/fonts.css",
   "assets/fonts/inter.woff2", "assets/fonts/jakarta.woff2", "assets/fonts/amiri.woff2",
   "assets/vendor/xlsx.full.min.js", "assets/vendor/qrcode.js",
