@@ -22,28 +22,28 @@ export async function gambarKwitansi(t) {
 
   /* Kepala biru bergradasi */
   c.save(); kotakBulat(c, M, M, W - 2 * M, 2300, 36); c.clip();
-  const g = c.createLinearGradient(M, M, W - M, M + 230); g.addColorStop(0, "#3B7BF5"); g.addColorStop(.45, "#5E00F8"); g.addColorStop(1, "#2B0A6B");
+  const g = c.createLinearGradient(M, M, W - M, M + 230); g.addColorStop(0, "#3B7BF5"); g.addColorStop(.45, "#2563EB"); g.addColorStop(1, "#0B1B3F");
   c.fillStyle = g; c.fillRect(M, M, W - 2 * M, 230); c.restore();
   c.fillStyle = "#fff"; kotakBulat(c, X, M + 56, 112, 112, 28); c.fill();
   if (logo) { const r = Math.min(88 / logo.width, 88 / logo.height); c.drawImage(logo, X + 56 - logo.width * r / 2, M + 112 - logo.height * r / 2, logo.width * r, logo.height * r); }
-  else { c.save(); c.translate(X + 12, M + 68); c.scale(88 / 24, 88 / 24); c.beginPath(); TITIK.split(" ").forEach((p, i) => { const [a, b] = p.split(",").map(Number); i ? c.lineTo(a, b) : c.moveTo(a, b); }); c.closePath(); c.fillStyle = "#5E00F8"; c.fill(); c.restore(); }
+  else { c.save(); c.translate(X + 12, M + 68); c.scale(88 / 24, 88 / 24); c.beginPath(); TITIK.split(" ").forEach((p, i) => { const [a, b] = p.split(",").map(Number); i ? c.lineTo(a, b) : c.moveTo(a, b); }); c.closePath(); c.fillStyle = "#2563EB"; c.fill(); c.restore(); }
   c.fillStyle = "#fff"; c.textBaseline = "alphabetic"; c.font = F(800, 46, "J");
   const nama = bungkus(c, k.nama, LEBAR - 150); nama.slice(0, 2).forEach((s, i) => c.fillText(s, X + 140, M + 100 + i * 52));
   c.font = F(400, 24); c.fillStyle = "rgba(255,255,255,.85)"; const alamat = k.alamat || "Administrasi SPP"; c.fillText(bungkus(c, alamat, LEBAR - 150)[0], X + 140, M + 100 + Math.min(nama.length, 2) * 52 - (nama.length > 1 ? 4 : -2));
 
   let y = M + 230 + 70;
-  c.textAlign = "center"; c.fillStyle = "#2B0A6B"; c.font = F(800, 40, "J"); c.fillText("KWITANSI PEMBAYARAN", W / 2, y); c.textAlign = "left"; y += 52;
+  c.textAlign = "center"; c.fillStyle = "#0B1B3F"; c.font = F(800, 40, "J"); c.fillText("KWITANSI PEMBAYARAN", W / 2, y); c.textAlign = "left"; y += 52;
 
   const sisa = t.sisaSetelah > 0, baris = [["No. kwitansi", t.id], ["Tanggal", tgl(t.tanggal)], ["Diterima dari", t.wali], ["Nama santri", `${t.nama} (${t.nis})`], ["Jenjang / kelas", t.kelas], ["Untuk", labelTrx(t)], ["Metode", t.metode], ["Status", sisa ? `Dicicil, sisa ${rp(t.sisaSetelah)}` : "LUNAS"]];
   for (const [l, v] of baris) {
-    c.font = F(400, 27); c.fillStyle = "#6A6A8A"; c.fillText(l, X, y);
-    c.font = F(600, 29); c.fillStyle = l === "Status" && !sisa ? "#0F7B4B" : "#170743"; const bs = bungkus(c, v, LEBAR - 290);
+    c.font = F(400, 27); c.fillStyle = "#55607A"; c.fillText(l, X, y);
+    c.font = F(600, 29); c.fillStyle = l === "Status" && !sisa ? "#0F7B4B" : "#0B1220"; const bs = bungkus(c, v, LEBAR - 290);
     bs.forEach((s, i) => c.fillText(s, X + 290, y + i * 38)); y += Math.max(1, bs.length) * 38 + 14;
-    c.strokeStyle = "#E8EAFF"; c.lineWidth = 2; c.beginPath(); c.moveTo(X, y - 26); c.lineTo(X + LEBAR, y - 26); c.stroke();
+    c.strokeStyle = "#E6EEFF"; c.lineWidth = 2; c.beginPath(); c.moveTo(X, y - 26); c.lineTo(X + LEBAR, y - 26); c.stroke();
   }
   y += 14;
-  c.fillStyle = "#E8EAFF"; kotakBulat(c, X, y, LEBAR, 120, 24); c.fill(); c.strokeStyle = "#5E00F8"; c.lineWidth = 3; c.stroke();
-  c.fillStyle = "#6A6A8A"; c.font = F(400, 24); c.fillText("Jumlah dibayar", X + 32, y + 40);
+  c.fillStyle = "#E6EEFF"; kotakBulat(c, X, y, LEBAR, 120, 24); c.fill(); c.strokeStyle = "#2563EB"; c.lineWidth = 3; c.stroke();
+  c.fillStyle = "#55607A"; c.font = F(400, 24); c.fillText("Jumlah dibayar", X + 32, y + 40);
   c.fillStyle = "#1D4ED8"; c.font = F(800, 58, "J"); c.fillText(rp(t.jumlah), X + 32, y + 98);
   if (!sisa) { c.save(); c.translate(X + LEBAR - 130, y + 62); c.rotate(-.17); c.globalAlpha = .6; c.strokeStyle = c.fillStyle = "#0F7B4B"; c.lineWidth = 6; kotakBulat(c, -100, -38, 200, 76, 14); c.stroke(); c.font = F(800, 46, "J"); c.textAlign = "center"; c.fillText("LUNAS", 0, 16); c.restore(); }
   y += 120 + 44;
@@ -52,18 +52,18 @@ export async function gambarKwitansi(t) {
 
   const atas = y;
   const kx = X + LEBAR - 300;
-  c.textAlign = "center"; c.fillStyle = "#170743"; c.font = F(400, 25);
+  c.textAlign = "center"; c.fillStyle = "#0B1220"; c.font = F(400, 25);
   c.fillText([k.kota, tgl(t.tanggal)].filter(Boolean).join(", "), kx + 150, atas + 20); c.fillText("Bendahara", kx + 150, atas + 54);
   if (stempel) c.drawImage(stempel, kx + 150 - 130, atas + 62, 130, 130);
   if (ttd) { const r = Math.min(190 / ttd.width, 110 / ttd.height); c.drawImage(ttd, kx + 150 - ttd.width * r / 2 + 30, atas + 72, ttd.width * r, ttd.height * r); }
   c.font = F(700, 26); c.fillText(k.bendahara || "(........................)", kx + 150, atas + 226); c.textAlign = "left";
-  const lebarNama = c.measureText(k.bendahara || "(........................)").width; c.fillStyle = "#170743"; c.fillRect(kx + 150 - lebarNama / 2, atas + 232, lebarNama, 2);
+  const lebarNama = c.measureText(k.bendahara || "(........................)").width; c.fillStyle = "#0B1220"; c.fillRect(kx + 150 - lebarNama / 2, atas + 232, lebarNama, 2);
   y = atas + 250 + 30;
   c.fillStyle = "#8792A8"; c.font = F(400, 20); c.textAlign = "center"; c.fillText(state.mode === "demo" ? "MODE DEMO: data contoh, bukan bukti pembayaran" : `Dibuat oleh aplikasi SPP ${k.nama}`, W / 2, y); c.textAlign = "left"; y += 36;
 
   /* Alas kartu dan latar, digambar di belakang isi */
   c.globalCompositeOperation = "destination-over"; c.fillStyle = "#fff"; kotakBulat(c, M, M, W - 2 * M, y - M, 36); c.fill();
-  c.fillStyle = "#E0E4FF"; c.fillRect(0, 0, W, y + M); c.globalCompositeOperation = "source-over";
+  c.fillStyle = "#DCE8FF"; c.fillRect(0, 0, W, y + M); c.globalCompositeOperation = "source-over";
   const hasil = document.createElement("canvas"); hasil.width = W; hasil.height = y + M; hasil.getContext("2d").drawImage(cv, 0, 0);
   return new Promise(ok => hasil.toBlob(ok, "image/png"));
 }

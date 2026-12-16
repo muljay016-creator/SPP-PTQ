@@ -10,7 +10,7 @@
   :is(#print-area, .kertas) .kv { width:100%; border-collapse:collapse; margin-bottom:8px; }
   :is(#print-area, .kertas) .kv td { padding:2px 4px; vertical-align:top; }
   :is(#print-area, .kertas) .kv td:first-child { width:30%; }
-  :is(#print-area, .kertas) .nominal { border:1.5px solid #1D4ED8; background:#E8EAFF; padding:8px 12px; font-weight:800; font-size:14pt; display:inline-block; }
+  :is(#print-area, .kertas) .nominal { border:1.5px solid #1D4ED8; background:#E6EEFF; padding:8px 12px; font-weight:800; font-size:14pt; display:inline-block; }
   :is(#print-area, .kertas) .terbilang { font-style:italic; margin:6px 0 10px; }
   :is(#print-area, .kertas) .kw-lunas { position:absolute; right:8mm; top:58mm; transform:rotate(-10deg); border:3px solid #0F7B4B; color:#0F7B4B; font-weight:800; font-size:20pt; padding:2px 16px; border-radius:8px; opacity:.5; letter-spacing:.12em; }
   :is(#print-area, .kertas) .ttd { display:flex; justify-content:space-between; margin-top:14px; text-align:center; break-inside:avoid; }
@@ -23,7 +23,7 @@
   :is(#print-area, .kertas) .qr svg { width:72px; height:72px; flex:none; }
   :is(#print-area, .kertas) .lap { width:100%; border-collapse:collapse; font-size:8.5pt; margin-bottom:10px; }
   :is(#print-area, .kertas) .lap th, :is(#print-area, .kertas) .lap td { border:1px solid #94A3B8; padding:3px 5px; }
-  :is(#print-area, .kertas) .lap th { background:#E8EAFF; text-align:left; }
+  :is(#print-area, .kertas) .lap th { background:#E6EEFF; text-align:left; }
   :is(#print-area, .kertas) .lap thead { display:table-header-group; }
   :is(#print-area, .kertas) .lap tr { break-inside:avoid; }
   :is(#print-area, .kertas) .lap .r { text-align:right; }

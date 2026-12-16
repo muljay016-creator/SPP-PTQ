@@ -1,7 +1,7 @@
 module.exports = {
   content: ["./index.html", "./src/js/**/*.js"],
   theme: { extend: {
-    colors: { brand: { DEFAULT: "#5E00F8", light: "#8B5CF6", soft: "#E8EAFF", navy: "#2B0A6B" } },
+    colors: { brand: { DEFAULT: "#2563EB", light: "#3B82F6", soft: "#E6EEFF", navy: "#0B1B3F" } },
     fontFamily: { sans: ["Inter", "system-ui", "sans-serif"] }
   } }
 };

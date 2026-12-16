@@ -115,3 +115,10 @@ Token ada di bagian atas `src/base.css` (warna, radius, elevasi, fokus). Warna m
 - Filter "Pilih Kelas" menggantikan tombol SMP/SMK di header; periode (bulan dan tahun) ada dalam satu kotak.
 - Ikon lonceng menampilkan pemberitahuan: jatuh tempo, tunggakan lebih dari 3 bulan, identitas pondok belum lengkap, dan Mode Demo. Penanda "sudah dibaca" disimpan per perangkat.
 - Beranda tidak lagi menampilkan Peta pelunasan dan Biaya lain. Biaya lain tetap bisa dibuka dari menu Lainnya.
+
+## Pembaruan v3.5.0
+- Warna kembali ke biru desain sistem (Primary #2563EB, Navy #0B1B3F, Soft #E6EEFF, Surface #F8FAFC, Ink #0B1220, Muted #55607A, Border #DCE3F0).
+- Header sidebar baru: logo persegi biru dengan ikon lencana-bintang-centang; pencarian cepat dan tombol ciut sidebar dihapus.
+- HP: bilah atas penuh (tanpa sudut bulat), latar rata, tombol Cetak Laporan hanya ikon.
+- Radius kartu, dialog, dan hero 8px.
+- Halaman Pengaturan dirancang ulang: menu bagian, kartu berjudul, tombol simpan melayang.

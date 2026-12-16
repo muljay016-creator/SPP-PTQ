@@ -31,4 +31,3 @@ window.SPP_CONFIG = {
     urlAplikasi: ""
   }
 };
-

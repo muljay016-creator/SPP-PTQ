@@ -37,9 +37,9 @@ function grafik(data) {
   const maks = Math.max(1, ...data.map(x => x.v)), W = 600, H = 150, lebar = W / data.length;
   return `<svg viewBox="0 0 ${W} ${H + 36}" style="width:100%;max-height:200px" role="img" aria-label="Grafik pemasukan enam bulan terakhir">${data.map((x, i) => {
     const t = Math.max(2, x.v / maks * H), xx = i * lebar + lebar * .2, ww = lebar * .6, akhir = i === data.length - 1;
-    return `<rect x="${xx}" y="${H - t + 14}" width="${ww}" height="${t}" rx="4" fill="${akhir ? "#5E00F8" : "#9DB8F3"}"/>
-      <text x="${xx + ww / 2}" y="${H - t + 9}" font-size="11" text-anchor="middle" fill="#170743">${rp(x.v).replace("Rp ", "")}</text>
-      <text x="${xx + ww / 2}" y="${H + 30}" font-size="12" text-anchor="middle" fill="#6A6A8A">${BULAN[+x.q.slice(5) - 1].slice(0, 3)}</text>`;
+    return `<rect x="${xx}" y="${H - t + 14}" width="${ww}" height="${t}" rx="4" fill="${akhir ? "#2563EB" : "#9DB8F3"}"/>
+      <text x="${xx + ww / 2}" y="${H - t + 9}" font-size="11" text-anchor="middle" fill="#0B1220">${rp(x.v).replace("Rp ", "")}</text>
+      <text x="${xx + ww / 2}" y="${H + 30}" font-size="12" text-anchor="middle" fill="#55607A">${BULAN[+x.q.slice(5) - 1].slice(0, 3)}</text>`;
   }).join("")}</svg>`;
 }
 
@@ -136,7 +136,7 @@ export function bukaLaporan(preset = "lengkap") {
   const gambar = () => {
     $("#lp-sub").classList.toggle("hidden", !o.bagian.includes("santri"));
     $("#lp-catatan-kotak").classList.toggle("hidden", !o.bagian.includes("catatan"));
-    kertas.innerHTML = o.bagian.length ? susunLaporan(o) : `<p style="text-align:center;color:#6A6A8A;padding:40mm 0">Pilih minimal satu bagian untuk ditampilkan.</p>`;
+    kertas.innerHTML = o.bagian.length ? susunLaporan(o) : `<p style="text-align:center;color:#55607A;padding:40mm 0">Pilih minimal satu bagian untuk ditampilkan.</p>`;
     $("#lp-cetak").disabled = !o.bagian.length; sesuaikan();
   };
   const tandai = () => { $$("[data-bagian]").forEach(c => c.checked = o.bagian.includes(c.dataset.bagian)); $("#lp-belum").checked = o.belumSaja; };

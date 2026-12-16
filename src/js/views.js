@@ -87,13 +87,10 @@ export function render() {
     `<button class="nav-btn ${mob ? "relative rounded-xl font-semibold flex-1 flex flex-col items-center gap-1 py-2 text-[11px]" : ""}" data-tab="${id}" ${aktif(id, mob) ? 'aria-current="page"' : ""} ${mob ? "" : `title="${nama}"`}><span class="text-lg flex">${ik(ikon)}</span>${mob ? nama : `<span class="sb-teks">${nama}</span>`}${id === "tunggakan" && belum ? `<span class="num ${mob ? "badge bad absolute top-1 right-3" : "sb-hitung"}">${belum}</span>` : ""}</button>`).join("");
   const tahunKini = new Date().getFullYear(), tahunList = [...new Set([tahunKini - 2, tahunKini - 1, tahunKini, tahunKini + 1, state.tahun])].sort();
   const filter = !TANPA_FILTER.includes(state.tab), pakaiJenjang = !["kas"].includes(state.tab);
-  const rail = document.body.classList.contains("rail");
   const grup = NAV_GRUP.map(([nm, ds], i) => `<p class="sb-grup ${i ? "" : "pertama"}"><span>${nm}</span></p>${nav(ds, false)}`).join("");
   $("#app").innerHTML = `
   <aside class="sb" aria-label="Navigasi samping">
-    <button class="sb-lipat" data-lipat aria-label="${rail ? "Lebarkan" : "Ciutkan"} menu samping" title="${rail ? "Lebarkan" : "Ciutkan"} menu">${ik("lipat")}</button>
     <div class="sb-atas">${logo(40)}<div class="sb-nama"><p class="text-[15px]">SPP PTQ</p><p class="text-xs" style="color:var(--muted)">${esc(namaPendek)}</p></div></div>
-    <button class="sb-cari" data-cari-cepat title="Cari cepat (Ctrl K)">${ik("cari")}<span class="sb-teks">Cari cepat…</span><kbd class="sb-teks">Ctrl K</kbd></button>
     <div class="sb-gulir"><nav aria-label="Menu utama">${grup}</nav></div>
     <div class="sb-kartu">
       <div class="flex items-center gap-3"><span class="lingkar">${ik("kilat")}</span><div class="min-w-0"><p class="text-xs" style="color:var(--muted)">Periode ini</p><p class="font-bold text-sm display">${namaPeriode(periode())}</p></div></div>
@@ -106,8 +103,8 @@ export function render() {
       <span class="sb-teks" style="color:var(--muted)">${ik("titik3")}</span></button>
   </aside>
   <div class="shell pb-28 lg:pb-10">
-    <header class="kisi lg:hidden px-4 py-3.5 flex items-center gap-3 rounded-b-[24px]">
-      ${logo(38, "gelap")}<div class="min-w-0 flex-1"><p class="display font-bold truncate leading-tight">SPP PTQ</p><p class="text-xs opacity-80 truncate">${esc(namaPendek)}</p></div>
+    <header class="kisi lg:hidden px-4 py-3.5 flex items-center gap-3">
+      ${logo(40, "gelap")}<div class="min-w-0 flex-1"><p class="display font-bold truncate leading-tight">SPP PTQ</p><p class="text-xs opacity-80 truncate">${esc(namaPendek)}</p></div>
       ${tombolBel(belumBaca)}
     </header>
     <main class="p-4 lg:p-8 space-y-5 max-w-7xl mx-auto">
@@ -116,7 +113,7 @@ export function render() {
         <div class="flex flex-wrap gap-2 items-center xl:justify-end hdr-aksi">
           ${filter ? `${pakaiJenjang ? `<select id="f-kelas" class="inp pil-kelas" aria-label="Pilih kelas">${opsiKelas()}</select>` : ""}
           <div class="pil-periode">${ik("kalender")}<select id="f-bulan" aria-label="Bulan">${BULAN.map((b, i) => `<option value="${i + 1}" ${sel(i + 1, state.bulan)}>${b}</option>`).join("")}</select><select id="f-tahun" class="num" aria-label="Tahun">${tahunList.map(y => `<option ${sel(y, state.tahun)}>${y}</option>`).join("")}</select></div>` : ""}
-          ${state.tab === "tunggakan" ? tombol("rekap", "cetak", "Cetak Laporan", "btn-p") : ""}
+          ${state.tab === "tunggakan" ? `<button class="btn btn-p btn-cetak" id="rekap" aria-label="Cetak laporan" title="Cetak laporan">${ik("cetak")}<span class="teks-cetak">Cetak Laporan</span></button>` : ""}
           <span class="hidden lg:contents">${tombolBel(belumBaca)}</span>
         </div>
       </div>
@@ -125,10 +122,6 @@ export function render() {
   </div>
   <nav class="tabbar lg:hidden fixed bottom-0 inset-x-0 flex gap-1 px-2 pt-1.5 pb-[max(.4rem,env(safe-area-inset-bottom))] z-40" aria-label="Menu utama">${nav(NAV_MOB, true)}</nav>`;
 
-  $("[data-lipat]").onclick = () => { document.body.classList.toggle("rail"); storage.set("spp_rail", document.body.classList.contains("rail") ? "1" : "0"); render(); };
-  const caricepat = () => { pindah("santri"); setTimeout(() => $("#cari")?.focus(), 0); };
-  $("[data-cari-cepat]").onclick = caricepat;
-  if (!window.__ctrlK) { window.__ctrlK = true; addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k" && state.user) { e.preventDefault(); document.querySelector("[data-cari-cepat]")?.click(); } }); }
   $("[data-profil]").onclick = e => { e.stopPropagation(); bukaProfil(e.currentTarget); };
 
   const animasi = state.anim; state.anim = false;
@@ -196,7 +189,7 @@ function bukaProfil(btn) {
 }
 document.addEventListener("click", e => { if (popBuka && !popBuka.contains(e.target)) tutupProfil(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && popBuka) { tutupProfil(); $("[data-profil]")?.focus(); } });
-if (storage.get("spp_rail") === "1") document.body.classList.add("rail");
+document.body.classList.remove("rail");
 
 const tombol = (id, ikon, teks, kelas = "btn-o") => `<button class="btn ${kelas}" id="${id}">${ik(ikon)}${teks}</button>`;
 const toolbar = (cariTeks, kanan) => `
@@ -234,7 +227,7 @@ const HALAMAN = {
         `<button class="bintang" style="--i:${Math.min(i++, 40)}" data-bintang="${esc(x.s.nis)}" aria-pressed="false" title="${esc(x.s.nama)}: ${x.status}" aria-label="${esc(x.s.nama)}: ${x.status}"><svg viewBox="0 0 24 24"><polygon class="${x.status === "Lunas" ? "s-lunas" : x.status === "Cicilan" ? "s-cicil" : "s-belum"}" points="${TITIK}" stroke-width="1"/></svg></button>`).join("")}</div></div>` : "";
     }).join("");
     const { d } = deretKpi(p), lalu = d[d.length - 2], target = P().targetLancar;
-    const spark = (nilai, warna = "#5E00F8") => {
+    const spark = (nilai, warna = "#2563EB") => {
       const w = 84, h = 30, mx = Math.max(...nilai), mn = Math.min(...nilai), rg = mx - mn || 1;
       const t = nilai.map((x, i) => [i / (nilai.length - 1) * (w - 6) + 3, h - 4 - (x - mn) / rg * (h - 8)]);
       return `<svg class="spark" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline points="${t.map(q => q.map(n => n.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="${warna}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${t.at(-1)[0].toFixed(1)}" cy="${t.at(-1)[1].toFixed(1)}" r="3" fill="${warna}"/></svg>`;
@@ -259,7 +252,7 @@ const HALAMAN = {
     const kotak = (n, c = "") => `<span class="ikon-kotak grid ${c}">${ik(n)}</span>`;
     const bulan6 = [-5, -4, -3, -2, -1, 0].map(n => { const q = geser(p, n); return { q, v: jumlahkan(kasBulan(q)) }; });
     const maks = Math.max(1, ...bulan6.map(x => x.v));
-    const metode = [["Tunai", "uang", "#5E00F8"], ["Transfer BSI", "dompet", "#2B0A6B"], ["QRIS", "qr", "#A78BFA"]].map(([nama, ikon, warna]) => ({ nama, ikon, warna, v: jumlahkan(r.kas.filter(t => t.metode === nama)) }));
+    const metode = [["Tunai", "uang", "#2563EB"], ["Transfer BSI", "dompet", "#0B1B3F"], ["QRIS", "qr", "#60A5FA"]].map(([nama, ikon, warna]) => ({ nama, ikon, warna, v: jumlahkan(r.kas.filter(t => t.metode === nama)) }));
     const terbaru = r.kas.slice().sort((a, b) => b.tanggal.localeCompare(a.tanggal) || b.id.localeCompare(a.id)).slice(0, 5);
     const besar = r.rows.filter(x => x.sisa).map(x => ({ ...x, total: bulanTunggak(x.s).reduce((a, y) => a + y.sisa, 0) })).sort((a, b) => b.total - a.total).slice(0, 5);
     const identitasKosong = boleh() && !(P().alamat && P().bendahara);
@@ -438,34 +431,31 @@ const HALAMAN = {
     const f = (id, label, val, attr = "") => `<div><label class="lbl" for="${id}">${label}</label><input id="${id}" class="inp" value="${esc(val)}" ${b ? "" : "disabled"} ${attr}></div>`;
     const gambar = (k, judul, ket) => `<div class="flex items-center gap-4"><div class="gbr" id="g-${k}"></div><div class="space-y-2 min-w-0"><p class="font-semibold text-sm">${judul}</p><p class="text-xs" style="color:var(--muted)">${ket}</p>
       ${b ? `<div class="flex gap-2 flex-wrap"><label class="btn btn-o" style="cursor:pointer">${ik("gambar")}Pilih gambar<input type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" data-gbr="${k}"></label><button type="button" class="btn btn-o" data-hapus-gbr="${k}">Hapus</button></div>` : ""}</div></div>`;
+    const bag = (id, ikon, judul, ket, isi, lebar = "") => `<section class="card set-bag ${lebar}" id="bag-${id}"><header class="set-kepala"><span class="ikon-kotak">${ik(ikon)}</span><div class="min-w-0"><h2>${judul}</h2><p>${ket}</p></div></header><div class="set-badan">${isi}</div></section>`;
+    const MENU = [["identitas", "orang", "Identitas pondok"], ["bayar", "dompet", "Pembayaran"], ["merek", "gambar", "Logo dan tanda tangan"], ["wa", "chat", "Pesan WhatsApp"], ["tampil", "mata", "Tampilan"], ["data", "unduh", "Cadangan data"], ["app", "ponsel", "Aplikasi"]];
     $("#isi").innerHTML = `
-      <form id="fp" class="grid lg:grid-cols-2 gap-4">
-        <section class="card p-5 space-y-3"><h2 class="font-bold">Identitas pondok</h2>
-          ${f("p-nama", "Nama pondok", p.nama, "required maxlength=80")}${f("p-alamat", "Alamat (tampil di kop kwitansi)", p.alamat, "maxlength=160")}${f("p-kontak", "Telepon atau WhatsApp (tampil di kop)", p.kontak, "maxlength=80")}
-          ${f("p-kota", "Kota (untuk tanggal tanda tangan)", p.kota, "maxlength=40")}${f("p-bendahara", "Nama bendahara", p.bendahara, "maxlength=80")}${f("p-pimpinan", "Nama pimpinan (laporan A4)", p.pimpinan, "maxlength=80")}</section>
-        <section class="card p-5 space-y-3"><h2 class="font-bold">Pembayaran dan pengingat</h2>
-          ${f("p-rek", "Rekening BSI (tampil di pesan WA, boleh kosong)", p.rekeningBSI, "maxlength=120")}${f("p-tempo", "Tanggal jatuh tempo tiap bulan", p.jatuhTempo, 'type="number" min="1" max="28" step="1"')}
-          ${f("p-hari", "Ingatkan bendahara berapa hari sebelum jatuh tempo", p.hariPengingat, 'type="number" min="0" max="14" step="1"')}${f("p-target", "Target kelancaran pembayaran (%)", p.targetLancar, 'type="number" min="50" max="100" step="1"')}
-          ${f("p-url", "Alamat aplikasi untuk kode QR kwitansi", p.urlAplikasi, 'type="url" placeholder="https://spp.domainanda.com"')}
-          <p class="text-xs" style="color:var(--muted)">Kosongkan alamat aplikasi bila ingin memakai alamat halaman ini secara otomatis.</p></section>
-        <section class="card p-5 space-y-4 lg:col-span-2"><h2 class="font-bold">Logo, stempel, dan tanda tangan</h2>
-          <div class="grid md:grid-cols-3 gap-5">${gambar("logo", "Logo pondok", "Tampil di kop dan layar masuk. PNG transparan paling bagus.")}${gambar("stempel", "Stempel", "Dicetak di dekat tanda tangan bendahara.")}${gambar("ttd", "Tanda tangan bendahara", "Foto tanda tangan di kertas putih atau PNG transparan.")}</div></section>
-        <section class="card p-5 space-y-3 lg:col-span-2"><h2 class="font-bold">Template pesan WhatsApp</h2>
-          <p class="text-sm" style="color:var(--muted)">Ubah isi pesan yang dikirim ke wali. Tekan penanda di bawah untuk menyisipkan data otomatis. Tulis *teks* agar tebal di WhatsApp.</p>
-          <div class="seg" role="group" aria-label="Jenis template">${[["sebelum", "Sebelum jatuh tempo"], ["tunggak", "Menunggak"], ["biaya", "Biaya lain"], ["kwitansi", "Kwitansi"]].map(([k, t]) => `<button type="button" data-tpl="${k}" aria-pressed="${k === "sebelum"}">${t}</button>`).join("")}</div>
-          <div class="grid lg:grid-cols-2 gap-4"><div class="space-y-2 min-w-0"><label class="lbl" for="tpl-isi">Isi pesan</label><textarea id="tpl-isi" class="inp" rows="13" style="font-size:14px" ${b ? "" : "disabled"}></textarea>
-            <div class="flex flex-wrap gap-1.5" id="tpl-tanda"></div>
-            ${b ? `<button type="button" class="btn btn-o" id="tpl-reset">Pulihkan teks bawaan</button>` : ""}</div>
-            <div class="min-w-0"><p class="lbl">Pratinjau dengan data contoh</p><div class="wa-gelembung" id="tpl-pratinjau"></div></div></div></section>
-        ${b ? `<div class="lg:col-span-2"><button type="submit" class="btn btn-p">${ik("check")}Simpan pengaturan</button></div>` : `<p class="text-sm lg:col-span-2" style="color:var(--muted)">Hanya bendahara yang dapat mengubah pengaturan.</p>`}
-      </form>
-      <section class="card p-5 space-y-3"><h2 class="font-bold">Tampilan</h2><p class="text-sm" style="color:var(--muted)">Pilihan ini tersimpan di perangkat ini saja.</p>
-        <div class="seg" role="group" aria-label="Tema tampilan">${[["auto", "Ikuti ponsel"], ["terang", "Terang"], ["gelap", "Gelap"]].map(([k, t]) => `<button type="button" data-tema="${k}" aria-pressed="${pilihanTema() === k}">${t}</button>`).join("")}</div></section>
-      <section class="card p-5 space-y-3"><h2 class="font-bold">Cadangan data</h2><p class="text-sm" style="color:var(--muted)">Unduh seluruh santri, transaksi, biaya lain, dan pengeluaran ke satu berkas Excel. Simpan di tempat aman secara berkala.</p>
-        <div class="flex flex-wrap gap-2">${tombol("cadangan", "unduh", "Unduh cadangan lengkap (Excel)", "btn-p")}${state.mode === "demo" && b ? tombol("reset-demo", "sampah", "Setel ulang data demo", "btn-d") : ""}</div></section>
-      <section class="card p-5 space-y-3"><h2 class="font-bold">Aplikasi</h2>
-        <p class="text-sm" style="color:var(--muted)">Versi ${VERSI_APP}, ${state.mode === "demo" ? "Mode Demo (data tersimpan di browser ini saja)" : "terhubung ke Firebase"}.</p>
-        ${pwa.event ? tombol("pasang", "ponsel", "Pasang di layar utama", "btn-o") : `<p class="text-sm" style="color:var(--muted)">Untuk memasang di ponsel, buka menu browser lalu pilih "Pasang aplikasi" atau "Tambahkan ke layar utama".</p>`}</section>`;
+      <div class="set-profil card"><div class="set-logo">${logo(56)}</div><div class="min-w-0 flex-1"><p class="display font-extrabold text-lg leading-tight truncate">${esc(p.nama || "Pondok")}</p><p class="text-sm truncate" style="color:var(--muted)">${esc(p.alamat || "Alamat belum diisi")}</p></div>
+        <div class="set-chip"><span class="badge info">v${VERSI_APP}</span><span class="badge ${state.mode === "demo" ? "warn" : "ok"}">${state.mode === "demo" ? "Mode Demo" : "Firebase"}</span></div></div>
+      <div class="set-tata">
+        <nav class="set-menu" aria-label="Bagian pengaturan">${MENU.map(([id, ik2, nm], i) => `<button type="button" data-bag="${id}" ${i ? "" : 'aria-current="true"'}>${ik(ik2)}<span>${nm}</span></button>`).join("")}</nav>
+        <div class="set-isi">
+          <form id="fp" class="set-isi">
+            ${bag("identitas", "orang", "Identitas pondok", "Tampil di kop kwitansi dan laporan A4.", `<div class="set-kolom">${f("p-nama", "Nama pondok", p.nama, "required maxlength=80")}${f("p-kontak", "Telepon atau WhatsApp", p.kontak, "maxlength=80")}<div class="set-penuh">${f("p-alamat", "Alamat", p.alamat, "maxlength=160")}</div>${f("p-kota", "Kota (untuk tanggal tanda tangan)", p.kota, "maxlength=40")}${f("p-bendahara", "Nama bendahara", p.bendahara, "maxlength=80")}<div class="set-penuh">${f("p-pimpinan", "Nama pimpinan (laporan A4)", p.pimpinan, "maxlength=80")}</div></div>`)}
+            ${bag("bayar", "dompet", "Pembayaran dan pengingat", "Atur rekening, jatuh tempo, dan target pelunasan.", `<div class="set-kolom"><div class="set-penuh">${f("p-rek", "Rekening BSI (tampil di pesan WA, boleh kosong)", p.rekeningBSI, "maxlength=120")}</div>${f("p-tempo", "Tanggal jatuh tempo tiap bulan", p.jatuhTempo, 'type="number" min="1" max="28" step="1"')}${f("p-hari", "Ingatkan berapa hari sebelum jatuh tempo", p.hariPengingat, 'type="number" min="0" max="14" step="1"')}${f("p-target", "Target kelancaran pembayaran (%)", p.targetLancar, 'type="number" min="50" max="100" step="1"')}${f("p-url", "Alamat aplikasi (untuk tautan)", p.urlAplikasi, 'type="url" placeholder="https://spp.domainanda.com"')}</div><p class="text-xs mt-3" style="color:var(--muted)">Kosongkan alamat aplikasi bila ingin memakai alamat halaman ini secara otomatis.</p>`)}
+            ${bag("merek", "gambar", "Logo, stempel, dan tanda tangan", "Dipakai di kop dan kwitansi cetak.", `<div class="set-gbr">${gambar("logo", "Logo pondok", "Tampil di kop dan layar masuk. PNG transparan paling bagus.")}${gambar("stempel", "Stempel", "Dicetak di dekat tanda tangan bendahara.")}${gambar("ttd", "Tanda tangan bendahara", "Foto tanda tangan di kertas putih atau PNG transparan.")}</div>`)}
+            ${bag("wa", "chat", "Template pesan WhatsApp", "Ubah isi pesan ke wali. Tulis *teks* agar tebal di WhatsApp.", `<div class="seg" role="group" aria-label="Jenis template">${[["sebelum", "Sebelum jatuh tempo"], ["tunggak", "Menunggak"], ["biaya", "Biaya lain"], ["kwitansi", "Kwitansi"]].map(([k, t]) => `<button type="button" data-tpl="${k}" aria-pressed="${k === "sebelum"}">${t}</button>`).join("")}</div>
+              <div class="grid lg:grid-cols-2 gap-4 mt-4"><div class="space-y-2 min-w-0"><label class="lbl" for="tpl-isi">Isi pesan</label><textarea id="tpl-isi" class="inp" rows="12" style="font-size:14px" ${b ? "" : "disabled"}></textarea>
+              <p class="text-xs" style="color:var(--muted)">Tekan penanda untuk menyisipkan data otomatis.</p><div class="flex flex-wrap gap-1.5" id="tpl-tanda"></div>
+              ${b ? `<button type="button" class="btn btn-o" id="tpl-reset">Pulihkan teks bawaan</button>` : ""}</div>
+              <div class="min-w-0"><p class="lbl">Pratinjau dengan data contoh</p><div class="wa-gelembung" id="tpl-pratinjau"></div></div></div>`)}
+            ${b ? `<div class="set-simpan"><p class="text-sm hidden sm:block" style="color:var(--muted)">Perubahan belum disimpan sampai Anda menekan tombol.</p><button type="submit" class="btn btn-p">${ik("check")}Simpan pengaturan</button></div>` : `<p class="text-sm" style="color:var(--muted)">Hanya bendahara yang dapat mengubah pengaturan.</p>`}
+          </form>
+          ${bag("tampil", "mata", "Tampilan", "Pilihan ini tersimpan di perangkat ini saja.", `<div class="seg" role="group" aria-label="Tema tampilan">${[["auto", "Ikuti ponsel"], ["terang", "Terang"], ["gelap", "Gelap"]].map(([k, t]) => `<button type="button" data-tema="${k}" aria-pressed="${pilihanTema() === k}">${t}</button>`).join("")}</div>`)}
+          ${bag("data", "unduh", "Cadangan data", "Simpan seluruh data ke satu berkas Excel secara berkala.", `<p class="text-sm mb-3" style="color:var(--muted)">Berisi santri, transaksi, biaya lain, dan pengeluaran.</p><div class="flex flex-wrap gap-2">${tombol("cadangan", "unduh", "Unduh cadangan lengkap (Excel)", "btn-p")}${state.mode === "demo" && b ? tombol("reset-demo", "sampah", "Setel ulang data demo", "btn-d") : ""}</div>`)}
+          ${bag("app", "ponsel", "Aplikasi", `Versi ${VERSI_APP}, ${state.mode === "demo" ? "Mode Demo (data tersimpan di browser ini saja)" : "terhubung ke Firebase"}.`, pwa.event ? tombol("pasang", "ponsel", "Pasang di layar utama", "btn-o") : `<p class="text-sm" style="color:var(--muted)">Untuk memasang di ponsel, buka menu browser lalu pilih "Pasang aplikasi" atau "Tambahkan ke layar utama".</p>`)}
+        </div>
+      </div>`;
+    $$("[data-bag]").forEach(x => x.onclick = () => { $$("[data-bag]").forEach(q => q.removeAttribute("aria-current")); x.setAttribute("aria-current", "true"); document.getElementById("bag-" + x.dataset.bag)?.scrollIntoView({ behavior: "smooth", block: "start" }); });
 
     const KT = { sebelum: "tplSebelum", tunggak: "tplTunggak", biaya: "tplBiaya", kwitansi: "tplKwitansi" };
     const tpl = Object.fromEntries(Object.keys(KT).map(k => [k, templat(k)]));
