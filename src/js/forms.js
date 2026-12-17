@@ -13,7 +13,7 @@ const polaBulan = 'type="month" pattern="\\d{4}-(0[1-9]|1[0-2])" placeholder="YY
 
 /* ===================== Pembayaran ===================== */
 function selesaiBayar(t) {
-  buka("Pembayaran tersimpan", `<div class="text-center"><svg class="sukses" viewBox="0 0 64 64" fill="none" stroke="var(--ok)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="32" r="29"/><path d="M20 33l8 8 17-18"/></svg><p class="text-sm mt-3">No. transaksi <b class="num">${esc(t.id)}</b></p>
+  buka("Pembayaran tersimpan", `<div class="text-center sukses-kartu"><span class="cincin-ok" aria-hidden="true"></span><svg class="sukses" viewBox="0 0 64 64" fill="none" stroke="var(--ok)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="32" r="29"/><path d="M20 33l8 8 17-18"/></svg><p class="text-sm mt-3">No. transaksi <b class="num">${esc(t.id)}</b></p>
     <p class="num text-2xl font-extrabold my-2" style="color:var(--primary)">${rp(t.jumlah)}</p>
     <div class="flex gap-2 justify-center"><button class="btn btn-p" id="cetak-baru">${ik("cetak")}Cetak Kwitansi</button><button class="btn btn-wa" id="wa-baru">${ik("wa")}Kirim ke WA</button><button class="btn btn-o" data-tutup>Selesai</button></div></div>`);
   $("#cetak-baru").onclick = () => cetakKwitansi(t);

@@ -4,7 +4,7 @@ import { storage, pad, geser, namaPeriode, netoTarif, hariIni } from "./util.js"
 const CFG = window.SPP_CONFIG || {};
 export const firebaseConfig = CFG.firebaseConfig || { apiKey: "ISI_API_KEY" };
 export const FIREBASE_VERSION = CFG.firebaseVersion || "10.14.1";
-export const VERSI_APP = "3.5.3";
+export const VERSI_APP = "3.5.4";
 const AWAL = { nama: "PTQ Imam Ath Thobari", alamat: "", kontak: "", kota: "", bendahara: "", pimpinan: "", rekeningBSI: "", jatuhTempo: 10, hariPengingat: 3, targetLancar: 90, tplTunggak: "", tplSebelum: "", tplBiaya: "", tplKwitansi: "", urlAplikasi: "", logo: "", stempel: "", ttd: "", ...(CFG.pengaturanAwal || {}) };
 
 export const configTerisi = !String(firebaseConfig.apiKey).startsWith("ISI_");

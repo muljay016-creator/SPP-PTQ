@@ -145,3 +145,12 @@ Halaman Riwayat Transaksi dirombak: toolbar (cari, Metode, Ekspor, Kirim Masal),
 - Halaman Biaya Lain mengikuti desain (filter status, aksi ikon, tombol Selesai, 6 baris per halaman, kartu di HP).
 - Ikon WhatsApp memakai gelembung dengan gagang telepon di semua tombol WA.
 - Animasi halaman: judul dan kartu masuk bertahap, baris tabel muncul bertahap, angka KPI naik, tombol menekan dan terangkat, lonceng bergoyang, dialog dan lembar bawah di HP bergeser masuk. Animasi dimatikan otomatis bila perangkat memilih "kurangi gerak".
+
+## Pembaruan v3.5.4
+- Menu samping yang diciutkan kembali mengikuti tema (putih di mode terang, gelap di mode gelap).
+- Halaman Kas Pondok: judul dan aksi di header, tiga kartu ringkasan, ikon dompet baru di menu.
+- Halaman bergeser halus di HP (arah mengikuti urutan menu).
+- Tarik layar ke bawah untuk menyegarkan data (layar sentuh).
+- Pembayaran tersimpan: kartu berkedip hijau, riak, dan centang melompat.
+- Angka KPI menghitung dari nilai lama ke nilai baru, naik atau turun (hijau bila naik, merah bila turun).
+- Ikon WhatsApp memakai logo resmi bergaya.

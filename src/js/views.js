@@ -9,7 +9,7 @@ import { kirimKwitansiWA } from "./bagikan.js";
 import { eksporSantri, eksporTransaksi, eksporRekap, eksporBiaya, eksporKas, eksporSemua } from "./excel.js";
 import { tautanWA, tautanWABiaya, sudahTerkirim, tandaiTerkirim, PENANDA, PENANDA_BIAYA, PENANDA_KWITANSI, TPL_BAWAAN, templat, contohWA, jenisOtomatis } from "./wa.js";
 
-const NAV_GRUP = [["Utama", [["dashboard", "Beranda", "beranda"], ["santri", "Santri", "santri"], ["tunggakan", "Tagihan SPP", "jam"]]], ["Keuangan", [["transaksi", "Transaksi", "transaksi"], ["biaya", "Biaya Lain", "dokumen"], ["kas", "Kas", "dompet"]]], ["Sistem", [["pengaturan", "Pengaturan", "setelan"]]]];
+const NAV_GRUP = [["Utama", [["dashboard", "Beranda", "beranda"], ["santri", "Santri", "santri"], ["tunggakan", "Tagihan SPP", "jam"]]], ["Keuangan", [["transaksi", "Transaksi", "transaksi"], ["biaya", "Biaya Lain", "dokumen"], ["kas", "Kas Pondok", "dompetkas"]]], ["Sistem", [["pengaturan", "Pengaturan", "setelan"]]]];
 const NAV_MOB = [["dashboard", "Beranda", "beranda"], ["santri", "Santri", "santri"], ["tunggakan", "Tagihan", "jam"], ["transaksi", "Transaksi", "transaksi"], ["lainnya", "Lainnya", "menu"]];
 const DI_LAINNYA = ["biaya", "kas", "pengaturan", "lainnya"];
 const JUDUL = { dashboard: "Ringkasan Keuangan", santri: "Data Santri", tunggakan: "Tagihan SPP", biaya: "Biaya Lain", transaksi: "Riwayat Transaksi", kas: "Kas Pondok", pengaturan: "Pengaturan", lainnya: "Menu Lainnya" };
@@ -64,7 +64,7 @@ export function layarLogin(err = "") {
 
 /* ===================== Kerangka ===================== */
 export function pindah(tab, dariRiwayat = false) {
-  const beda = tab !== state.tab; state.tab = tab; state.cari = ""; state.anim = true; document.body.classList.remove("has-print");
+  const beda = tab !== state.tab; const urut = ["dashboard", "santri", "tunggakan", "transaksi", "biaya", "kas", "pengaturan", "lainnya"]; document.body.dataset.arah = urut.indexOf(tab) >= urut.indexOf(state.tab) ? "1" : "-1"; state.tab = tab; state.cari = ""; state.anim = true; document.body.classList.remove("has-print");
   if (beda && !dariRiwayat) history.pushState({ tab }, "");
   render(); scrollTo(0, 0);
 }
@@ -114,6 +114,7 @@ export function render() {
         <div class="flex flex-wrap gap-2 items-center xl:justify-end hdr-aksi">
           ${filter ? `${pakaiJenjang ? `<select id="f-kelas" class="inp pil-kelas" aria-label="Pilih kelas">${opsiKelas()}</select>` : ""}
           <div class="pil-periode">${ik("kalender")}<select id="f-bulan" aria-label="Bulan">${BULAN.map((b, i) => `<option value="${i + 1}" ${sel(i + 1, state.bulan)}>${b}</option>`).join("")}</select><select id="f-tahun" class="num" aria-label="Tahun">${tahunList.map(y => `<option ${sel(y, state.tahun)}>${y}</option>`).join("")}</select></div>` : ""}
+          ${state.tab === "kas" ? `<button class="btn btn-o btn-hp-ikon" id="ekspor" aria-label="Ekspor" title="Ekspor">${ik("unduh")}<span class="teks-btn">Ekspor</span></button><button class="btn btn-o btn-hp-ikon" id="lap-kas" aria-label="Cetak laporan kas" title="Cetak laporan kas">${ik("cetak")}<span class="teks-btn">Cetak</span></button>${boleh() ? `<button class="btn btn-p btn-catat" id="keluar-baru">${ik("tambah")}<span>Catatan Pengeluaran</span></button>` : ""}` : ""}
           ${state.tab === "tunggakan" ? `<button class="btn btn-p btn-cetak" id="rekap" aria-label="Cetak laporan" title="Cetak laporan">${ik("cetak")}<span class="teks-cetak">Cetak Laporan</span></button>` : ""}
           <span class="hidden lg:contents">${tombolBel(belumBaca)}</span>
         </div>
@@ -135,16 +136,22 @@ export function render() {
   $$("[data-bel]").forEach(b => b.onclick = e => { e.stopPropagation(); bukaNotif(b); });
   $$("[data-keluar]").forEach(b => b.onclick = keluar);
   HALAMAN[state.tab]();
-  if (animasi) hitungNaik();
+  hitungNaik(animasi); pasangTarik();
 }
 
-/** Angka KPI menghitung naik. Nilai akhir sudah tertulis di HTML, jadi aman bila animasi dilewati. */
-function hitungNaik() {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  $$("[data-hitung]").forEach(el => {
-    const akhir = +el.dataset.hitung, tulis = el.dataset.rp ? rp : n => String(Math.round(n)), mulai = performance.now();
-    const langkah = kini => { const k = Math.min(1, (kini - mulai) / 900); el.textContent = tulis(akhir * (1 - (1 - k) ** 3)); if (k < 1 && el.isConnected) requestAnimationFrame(langkah); };
-    el.textContent = tulis(0); requestAnimationFrame(langkah);
+/** Angka KPI menghitung: dari 0 saat halaman dibuka, dari nilai sebelumnya (naik atau turun) saat data berubah. */
+const kpiLama = {};
+function hitungNaik(baru = true) {
+  const gerak = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  $$("[data-hitung]").forEach((el, i) => {
+    const akhir = +el.dataset.hitung, kunci = state.tab + ":" + i, tulis = el.dataset.rp ? rp : n => String(Math.round(n));
+    const lama = kpiLama[kunci]; kpiLama[kunci] = akhir;
+    const awal = lama === undefined ? (baru ? 0 : akhir) : lama;
+    if (!gerak || awal === akhir) { el.textContent = tulis(akhir); return; }
+    el.classList.add(akhir < awal ? "turun" : "naik"); setTimeout(() => el.classList.remove("turun", "naik"), 1100);
+    const mulai = performance.now();
+    const langkah = kini => { const k = Math.min(1, (kini - mulai) / 900); el.textContent = tulis(awal + (akhir - awal) * (1 - (1 - k) ** 3)); if (k < 1 && el.isConnected) requestAnimationFrame(langkah); };
+    el.textContent = tulis(awal); requestAnimationFrame(langkah);
   });
 }
 
@@ -436,13 +443,12 @@ const HALAMAN = {
     const p = periode(), masuk = kasBulan(p, true), keluar = pengeluaranBulan(p), tm = jumlahkan(masuk), tk = jumlahkan(keluar);
     const per = {}; masuk.forEach(t => { const k = t.jenis === "lain" ? (t.label || "Biaya lain") : "SPP"; per[k] = (per[k] || 0) + t.jumlah; });
     const semuaKeluar = state.pengeluaran.filter(x => x.tanggal.startsWith(p)).sort((a, b) => b.tanggal.localeCompare(a.tanggal));
-    const ring = (judul, nilai, warna, ikon) => `<div class="card p-4 flex items-center gap-3"><span class="ikon-kotak ${warna}">${ik(ikon)}</span><div><p class="text-xs font-semibold" style="color:var(--muted)">${judul}</p><p class="display num text-xl font-extrabold">${nilai}</p></div></div>`;
+    const ring = (judul, nilai, warna, ikon) => `<div class="card kas-kpi"><span class="ikon-kotak ${warna}">${ik(ikon)}</span><div class="min-w-0"><p class="text-xs" style="color:var(--muted)">${judul}</p><p class="display num font-extrabold">${nilai}</p></div></div>`;
     const rows = semuaKeluar.map(x => `<tr><td data-l="Tanggal" class="num">${tgl(x.tanggal)}</td><td data-l="Kategori">${esc(x.kategori)}</td><td data-l="Uraian">${esc(x.uraian)}</td><td data-l="Metode">${esc(x.metode)}</td>
       <td data-l="Jumlah" class="num font-bold">${rp(x.jumlah)}</td><td data-l="">${x.status === "sah" ? (boleh() ? `<button class="btn btn-d" data-batal-keluar="${esc(x.id)}" aria-label="Batalkan pengeluaran" title="Batalkan">${ik("batal")}</button>` : "") : `<span class="badge off" title="${esc(x.alasanBatal)}">Dibatalkan</span>`}</td></tr>`);
     $("#isi").innerHTML = `
-      <div class="flex flex-wrap gap-2">${boleh() ? tombol("keluar-baru", "tambah", "Catat Pengeluaran", "btn-p") : ""}${tombol("lap-kas", "cetak", "Cetak laporan kas")}${tombol("ekspor", "unduh", "Ekspor")}</div>
+      <div class="grid sm:grid-cols-3 gap-3">${ring("Pemasukan", rp(tm), "hijau", "naik")}${ring("Pengeluaran", rp(tk), "merah", "turun")}${ring("Saldo bulan ini", rp(tm - tk), "", "dompetkas")}</div>
       <p class="text-xs" style="color:var(--muted)">Kas mencakup semua jenjang, tidak terpengaruh filter jenjang.</p>
-      <div class="grid sm:grid-cols-3 gap-3">${ring("Pemasukan", rp(tm), "", "naik")}${ring("Pengeluaran", rp(tk), "merah", "turun")}${ring("Saldo bulan ini", rp(tm - tk), "emas", "brankas")}</div>
       <section class="card p-5"><h2 class="font-bold mb-3">Pemasukan menurut sumber</h2>${Object.keys(per).length ? Object.entries(per).map(([k, v]) => `<p class="flex justify-between text-sm py-1.5 border-b last:border-0"><span>${esc(k)}</span><b class="num">${rp(v)}</b></p>`).join("") : '<p class="text-sm" style="color:var(--muted)">Belum ada pemasukan bulan ini.</p>'}</section>
       <div><h2 class="font-bold mb-3">Pengeluaran ${namaPeriode(p)}</h2>${tabel(["Tanggal", "Kategori", "Uraian", "Metode", "Jumlah", "Aksi"], rows, "Belum ada pengeluaran bulan ini.")}</div>`;
     klik("keluar-baru", formPengeluaran); klik("lap-kas", () => bukaLaporan("kas")); klik("ekspor", eksporKas); pasangAksi();
@@ -551,3 +557,22 @@ export async function keluar() {
   if (state.mode === "demo") layarLogin(); else await layanan.toko.auth.keluar();
 }
 
+
+/** Tarik layar ke bawah untuk menyegarkan data (khusus layar sentuh) */
+function pasangTarik() {
+  if (window.__ptr || !("ontouchstart" in window)) return; window.__ptr = true;
+  const el = document.createElement("div"); el.id = "ptr"; el.innerHTML = ik("putar"); document.body.appendChild(el);
+  let y0 = null, dy = 0;
+  addEventListener("touchstart", e => { y0 = scrollY <= 0 && !document.querySelector("dialog[open]") && state.user ? e.touches[0].clientY : null; dy = 0; }, { passive: true });
+  addEventListener("touchmove", e => {
+    if (y0 === null) return; dy = Math.max(0, (e.touches[0].clientY - y0) * .5); if (dy <= 0) return;
+    const d = Math.min(dy, 90); el.style.opacity = Math.min(1, d / 50); el.style.transform = `translateY(${d - 20}px)`; el.querySelector("svg").style.transform = `rotate(${d * 4}deg)`;
+  }, { passive: true });
+  addEventListener("touchend", async () => {
+    if (y0 === null) return; const pergi = dy > 60; y0 = null;
+    if (!pergi) { el.style.opacity = 0; el.style.transform = "translateY(-60px)"; return; }
+    el.style.transform = "translateY(56px)"; el.classList.add("jalan");
+    try { layanan.toko.segarkan(); render(); } catch { /* data tetap yang lama */ }
+    setTimeout(() => { el.classList.remove("jalan"); el.style.opacity = 0; el.style.transform = "translateY(-60px)"; toast("Data diperbarui", "ok"); }, 700);
+  });
+}
