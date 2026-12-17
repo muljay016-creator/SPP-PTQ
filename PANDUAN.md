@@ -154,3 +154,6 @@ Halaman Riwayat Transaksi dirombak: toolbar (cari, Metode, Ekspor, Kirim Masal),
 - Pembayaran tersimpan: kartu berkedip hijau, riak, dan centang melompat.
 - Angka KPI menghitung dari nilai lama ke nilai baru, naik atau turun (hijau bila naik, merah bila turun).
 - Ikon WhatsApp memakai logo resmi bergaya.
+
+## Pembaruan v3.5.5
+Tombol aksi di tabel pengeluaran (Kas Pondok) kini ikon tempat sampah seperti di Riwayat Transaksi. Garis pembatas di mode gelap (Kas Pondok, Data Santri, dan lainnya) dibuat redup mengikuti tema.

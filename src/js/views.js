@@ -445,12 +445,12 @@ const HALAMAN = {
     const semuaKeluar = state.pengeluaran.filter(x => x.tanggal.startsWith(p)).sort((a, b) => b.tanggal.localeCompare(a.tanggal));
     const ring = (judul, nilai, warna, ikon) => `<div class="card kas-kpi"><span class="ikon-kotak ${warna}">${ik(ikon)}</span><div class="min-w-0"><p class="text-xs" style="color:var(--muted)">${judul}</p><p class="display num font-extrabold">${nilai}</p></div></div>`;
     const rows = semuaKeluar.map(x => `<tr><td data-l="Tanggal" class="num">${tgl(x.tanggal)}</td><td data-l="Kategori">${esc(x.kategori)}</td><td data-l="Uraian">${esc(x.uraian)}</td><td data-l="Metode">${esc(x.metode)}</td>
-      <td data-l="Jumlah" class="num font-bold">${rp(x.jumlah)}</td><td data-l="">${x.status === "sah" ? (boleh() ? `<button class="btn btn-d" data-batal-keluar="${esc(x.id)}" aria-label="Batalkan pengeluaran" title="Batalkan">${ik("batal")}</button>` : "") : `<span class="badge off" title="${esc(x.alasanBatal)}">Dibatalkan</span>`}</td></tr>`);
+      <td data-l="Jumlah" class="num font-bold">${rp(x.jumlah)}</td><td data-l="" class="aksi-trx">${x.status === "sah" ? (boleh() ? `<div class="flex justify-end"><button class="btn btn-d" data-batal-keluar="${esc(x.id)}" aria-label="Batalkan pengeluaran" title="Batalkan pengeluaran">${ik("sampah")}</button></div>` : "") : `<span class="badge off" title="${esc(x.alasanBatal)}">Dibatalkan</span>`}</td></tr>`);
     $("#isi").innerHTML = `
       <div class="grid sm:grid-cols-3 gap-3">${ring("Pemasukan", rp(tm), "hijau", "naik")}${ring("Pengeluaran", rp(tk), "merah", "turun")}${ring("Saldo bulan ini", rp(tm - tk), "", "dompetkas")}</div>
       <p class="text-xs" style="color:var(--muted)">Kas mencakup semua jenjang, tidak terpengaruh filter jenjang.</p>
       <section class="card p-5"><h2 class="font-bold mb-3">Pemasukan menurut sumber</h2>${Object.keys(per).length ? Object.entries(per).map(([k, v]) => `<p class="flex justify-between text-sm py-1.5 border-b last:border-0"><span>${esc(k)}</span><b class="num">${rp(v)}</b></p>`).join("") : '<p class="text-sm" style="color:var(--muted)">Belum ada pemasukan bulan ini.</p>'}</section>
-      <div><h2 class="font-bold mb-3">Pengeluaran ${namaPeriode(p)}</h2>${tabel(["Tanggal", "Kategori", "Uraian", "Metode", "Jumlah", "Aksi"], rows, "Belum ada pengeluaran bulan ini.")}</div>`;
+      <div><h2 class="font-bold mb-3">Pengeluaran ${namaPeriode(p)}</h2>${tabel(["Tanggal", "Kategori", "Uraian", "Metode", "Jumlah", "Aksi"], rows, "Belum ada pengeluaran bulan ini.").replace('class="card overflow-hidden"><table class="rt"', 'class="card overflow-hidden kartu-tagih kartu-trx"><table class="rt rt-trx"')}</div>`;
     klik("keluar-baru", formPengeluaran); klik("lap-kas", () => bukaLaporan("kas")); klik("ekspor", eksporKas); pasangAksi();
   },
 

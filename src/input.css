@@ -553,6 +553,12 @@ body.rail .sb-profil { border-top:1px solid var(--line); } body.rail .sb-profil 
 @media (max-width:640px) { .hdr-aksi:has(.btn-catat) { flex-wrap:wrap; } .hdr-aksi:has(.btn-catat) .pil-periode { flex:1 1 100%; } .hdr-aksi:has(.btn-catat) .btn-hp-ikon { flex:none; } .hdr-aksi .btn-catat { flex:1 1 0; } }
 .sukses-kartu .flex { flex-wrap:wrap; } .sukses-kartu .btn { flex:1 1 auto; }
 
+/* v3.5.5 · garis pembatas mengikuti tema */
+.border, .border-t, .border-b, .border-y, .border-l, .border-r, .last\:border-0, hr { border-color:var(--line); }
+.divide-y > * + * { border-color:var(--line); }
+html[data-tema="gelap"] hr { border-color:var(--line); opacity:1; }
+.rt-trx td.aksi-trx .flex { justify-content:flex-end; }
+
 /* ====== CETAK: langsung di jendela ini, tanpa window.open. Gaya komponen dipakai juga oleh pratinjau (.kertas) ====== */
   #print-area { display:none; }
   @page { size: A4 portrait; margin: 12mm; }
