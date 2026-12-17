@@ -15,7 +15,7 @@ const polaBulan = 'type="month" pattern="\\d{4}-(0[1-9]|1[0-2])" placeholder="YY
 function selesaiBayar(t) {
   buka("Pembayaran tersimpan", `<div class="text-center"><svg class="sukses" viewBox="0 0 64 64" fill="none" stroke="var(--ok)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="32" r="29"/><path d="M20 33l8 8 17-18"/></svg><p class="text-sm mt-3">No. transaksi <b class="num">${esc(t.id)}</b></p>
     <p class="num text-2xl font-extrabold my-2" style="color:var(--primary)">${rp(t.jumlah)}</p>
-    <div class="flex gap-2 justify-center"><button class="btn btn-p" id="cetak-baru">${ik("cetak")}Cetak Kwitansi</button><button class="btn btn-wa" id="wa-baru">${ik("chat")}Kirim ke WA</button><button class="btn btn-o" data-tutup>Selesai</button></div></div>`);
+    <div class="flex gap-2 justify-center"><button class="btn btn-p" id="cetak-baru">${ik("cetak")}Cetak Kwitansi</button><button class="btn btn-wa" id="wa-baru">${ik("wa")}Kirim ke WA</button><button class="btn btn-o" data-tutup>Selesai</button></div></div>`);
   $("#cetak-baru").onclick = () => cetakKwitansi(t);
   $("#wa-baru").onclick = () => kirimKwitansiWA(t);
 }
@@ -321,7 +321,7 @@ export function formWAMassal(p = periode(), jenisAwal = "auto", awalDipilih = []
     const antre = rows.filter(r => dipilih.has(r.s.nis) && !kirim.has(r.s.nis)), terpilih = rows.filter(r => dipilih.has(r.s.nis)).length, sudah = rows.filter(r => dipilih.has(r.s.nis) && kirim.has(r.s.nis)).length;
     $("#wm-progres").textContent = `${sudah} dari ${terpilih} terkirim`;
     const a = $("#wm-next"), n = antre[0];
-    if (n) { a.removeAttribute("aria-disabled"); a.href = urlWA(wa(n), pesanWA(n, p, jenis === "auto" ? undefined : jenis)); a.dataset.nis = n.s.nis; a.innerHTML = `${ik("chat")}Kirim ke ${esc(n.s.wali)} (${esc(n.s.nama)})`; }
+    if (n) { a.removeAttribute("aria-disabled"); a.href = urlWA(wa(n), pesanWA(n, p, jenis === "auto" ? undefined : jenis)); a.dataset.nis = n.s.nis; a.innerHTML = `${ik("wa")}Kirim ke ${esc(n.s.wali)} (${esc(n.s.nama)})`; }
     else { a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); delete a.dataset.nis; a.textContent = terpilih ? "Semua pesan terpilih sudah dikirim" : "Pilih minimal satu wali"; }
     $("#wm-semua").checked = rows.filter(r => wa(r) && !kirim.has(r.s.nis)).every(r => dipilih.has(r.s.nis));
   };

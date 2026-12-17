@@ -139,3 +139,9 @@ Pembaruan lain: header HP tanpa motif batik (gradasi saja), garis pemisah tipis 
 
 ## Pembaruan v3.5.2
 Halaman Riwayat Transaksi dirombak: toolbar (cari, Metode, Ekspor, Kirim Masal), tabel dengan nama dan kelas santri, tombol aksi ikon (WhatsApp, cetak, hapus), halaman 6 baris per halaman, dan kartu rapi di HP.
+
+## Pembaruan v3.5.3
+- Menu samping yang diciutkan kini berlatar navy dengan menu aktif biru.
+- Halaman Biaya Lain mengikuti desain (filter status, aksi ikon, tombol Selesai, 6 baris per halaman, kartu di HP).
+- Ikon WhatsApp memakai gelembung dengan gagang telepon di semua tombol WA.
+- Animasi halaman: judul dan kartu masuk bertahap, baris tabel muncul bertahap, angka KPI naik, tombol menekan dan terangkat, lonceng bergoyang, dialog dan lembar bawah di HP bergeser masuk. Animasi dimatikan otomatis bila perangkat memilih "kurangi gerak".

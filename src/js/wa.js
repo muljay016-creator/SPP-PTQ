@@ -60,10 +60,10 @@ export const urlWA = (wa, pesan) => `https://wa.me/${wa}?text=${encodeURICompone
 /** Tombol "Kirim Pengingat WA" untuk SPP (nis dipakai untuk menandai sudah dikirim) */
 export function tautanWA(r, p, jenis, terkirim = false) {
   const wa = normalWA(r.s.wa);
-  return wa ? `<a class="btn btn-wa ${terkirim ? "terkirim" : ""}" data-wa="${esc(r.s.nis)}" href="${esc(urlWA(wa, pesanWA(r, p, jenis)))}" target="_blank" rel="noopener noreferrer" aria-label="Kirim pesan WhatsApp ke ${esc(r.s.wali)}">${terkirim ? ik("check") + "Terkirim" : ik("chat") + "WhatsApp"}</a>`
+  return wa ? `<a class="btn btn-wa ${terkirim ? "terkirim" : ""}" data-wa="${esc(r.s.nis)}" href="${esc(urlWA(wa, pesanWA(r, p, jenis)))}" target="_blank" rel="noopener noreferrer" aria-label="Kirim pesan WhatsApp ke ${esc(r.s.wali)}">${terkirim ? ik("check") + "Terkirim" : ik("wa") + "WhatsApp"}</a>`
     : `<span class="badge off">Nomor WA tidak valid</span>`;
 }
 export function tautanWABiaya(r) {
   const wa = normalWA(r.s.wa);
-  return wa ? `<a class="btn btn-wa" href="${esc(urlWA(wa, pesanWABiaya(r)))}" target="_blank" rel="noopener noreferrer" aria-label="Kirim pengingat WA ke ${esc(r.s.wali)}">${ik("chat")}WA</a>` : "";
+  return wa ? `<a class="btn btn-wa" href="${esc(urlWA(wa, pesanWABiaya(r)))}" target="_blank" rel="noopener noreferrer" title="Kirim pengingat WhatsApp" aria-label="Kirim pengingat WA ke ${esc(r.s.wali)}">${ik("wa")}</a>` : "";
 }

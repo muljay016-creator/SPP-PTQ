@@ -478,3 +478,42 @@ body.rail .sb-atas { flex-direction:column; gap:8px; padding-inline:0; } body.ra
   .baris-trx select { flex:none; } .baris-trx .btn-p { flex:1 1 0; }
 }
 @media (max-width:640px) { .baris-trx select { min-width:0; width:92px; padding-left:10px; padding-right:28px; font-size:.8125rem; } .baris-trx .btn { padding-inline:12px; } .baris-trx { gap:8px; } }
+
+/* v3.5.3 · Menu ciut (rail) gelap, Biaya Lain, animasi */
+body.rail .sb { background:linear-gradient(180deg,#0B1B3F,#13285C); border-right:0; color:#C9D5EE; }
+body.rail .sb-atas { border-bottom-color:rgba(255,255,255,.12); }
+body.rail .sb-lipat { color:#fff; } body.rail .sb-lipat:hover { background:rgba(255,255,255,.12); }
+body.rail .sb .nav-btn { color:#C9D5EE; } body.rail .sb .nav-btn:hover { background:rgba(255,255,255,.1); color:#fff; }
+body.rail .sb .nav-btn[aria-current="page"] { background:#2563EB; color:#fff; box-shadow:0 8px 18px -8px rgba(37,99,235,.9); border-color:transparent; }
+body.rail .sb-bolt { background:rgba(255,255,255,.12); color:#fff; box-shadow:none; } body.rail .sb-bolt i { border-color:#13285C; }
+body.rail .sb-profil { background:none; border-top:1px solid rgba(255,255,255,.12); } body.rail .sb-profil .ava-ikon { background:rgba(255,255,255,.14); color:#fff; }
+.teks-lembut { color:var(--ink); }
+.selesai { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:36px; min-width:128px; padding:0 14px; border-radius:8px; background:#2FBF84; color:#fff; font-size:.8125rem; font-weight:700; } .selesai .ic { width:16px; height:16px; }
+.baris-biaya .btn-tagih-biaya { gap:6px; }
+@media (min-width:641px) { .btn-hp-ikon .teks-btn { display:inline; } .baris-biaya #f-sb { order:2; } .baris-biaya #ekspor { order:3; } .baris-biaya .btn-tagih-biaya { order:4; } }
+@media (max-width:640px) {
+  .btn-hp-ikon .teks-btn { display:none; } .btn-hp-ikon { width:44px; min-height:44px; padding:0; flex:none !important; }
+  .baris-biaya .btn-tagih-biaya { order:2; flex:1 1 0; } .baris-biaya #f-sb { order:1; } .baris-biaya #ekspor { order:3; }
+  .baris-biaya #f-sb { width:118px; }
+}
+/* Animasi */
+.anim tbody tr, .anim .halaman { animation:naik .4s cubic-bezier(.2,.7,.2,1) backwards; }
+.anim tbody tr:nth-child(1){animation-delay:.08s} .anim tbody tr:nth-child(2){animation-delay:.13s} .anim tbody tr:nth-child(3){animation-delay:.18s} .anim tbody tr:nth-child(4){animation-delay:.23s} .anim tbody tr:nth-child(5){animation-delay:.28s} .anim tbody tr:nth-child(n+6){animation-delay:.33s}
+.anim > :nth-child(4){animation-delay:.21s} .anim > :nth-child(5){animation-delay:.28s} .anim > :nth-child(n+6){animation-delay:.34s}
+.judul-halaman, .sub-halaman { animation:naik .45s cubic-bezier(.2,.7,.2,1) backwards; } .sub-halaman { animation-delay:.06s; }
+.btn, .card, .nav-btn, .btn-x, .tombol-bel, .badge, .inp, .seg button, .tabs button { transition:transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .2s, background-color .18s, color .18s, border-color .18s; }
+.btn:not(:disabled):hover { transform:translateY(-1px); } .btn:not(:disabled):active, .btn-x:active, .nav-btn:active { transform:scale(.96); }
+.card.lift:hover { transform:translateY(-3px); }
+.rt tbody tr { transition:background-color .15s; } @media (min-width:1100px) { .rt tbody tr:hover { background:var(--soft-2); } }
+.nav-btn:hover { transform:translateX(2px); } body.rail .nav-btn:hover { transform:none; }
+.tombol-bel:hover svg { animation:goyang .6s ease; } @keyframes goyang { 20%{transform:rotate(14deg)} 40%{transform:rotate(-12deg)} 60%{transform:rotate(8deg)} 80%{transform:rotate(-4deg)} }
+.tombol-bel .titik, .tombol-bel b { animation:denyut 2.4s ease-in-out infinite; } @keyframes denyut { 50% { transform:scale(1.15); } }
+.tabbar .nav-btn[aria-current="page"] svg, .nav-mob [aria-current="page"] svg { animation:muncul2 .35s cubic-bezier(.3,1.4,.5,1); } @keyframes muncul2 { from { transform:scale(.6); } }
+.sb { transition:width .25s cubic-bezier(.2,.8,.2,1); }
+@media (max-width:640px) { dialog[open] { animation:sheet-naik .32s cubic-bezier(.2,.8,.2,1); } @keyframes sheet-naik { from { transform:translateY(40px); opacity:0; } } }
+.pop-notif { animation:masuk-pop .22s ease; }
+.aksi-trx .btn:hover, .aksi-tagih .btn:hover { transform:translateY(-2px) scale(1.05); }
+body.rail .sb .nav-btn, body.rail .sb .nav-btn svg, body.rail .sb-bolt, body.rail .sb-bolt svg { color:#C9D5EE !important; stroke:currentColor; }
+body.rail .sb .nav-btn[aria-current="page"], body.rail .sb .nav-btn[aria-current="page"] svg { color:#fff !important; }
+body.rail .sb .nav-btn[aria-current="page"] { background:#2563EB !important; }
+body.rail .sb-bolt, body.rail .sb-bolt svg { color:#fff !important; } body.rail .sb-profil .ava-ikon svg { color:#fff; stroke:#fff; }

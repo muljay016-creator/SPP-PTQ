@@ -80,8 +80,8 @@ export async function kirimKwitansiWA(t) {
     <img src="${url}" alt="Pratinjau kwitansi ${esc(t.id)}" class="kw-gambar">
     ${wa ? "" : notif("warn", "Nomor WhatsApp wali tidak valid", "Perbaiki nomor di data santri, atau bagikan gambar ke kontak lain lewat tombol di bawah.")}
     <div class="grid gap-2">
-      ${bisaBagi ? `<button type="button" class="btn btn-wa w-full" id="kw-bagi">${ik("chat")}Bagikan ke WhatsApp</button>` : ""}
-      ${wa ? `<a class="btn ${bisaBagi ? "btn-o" : "btn-wa"} w-full" id="kw-chat" target="_blank" rel="noopener noreferrer" href="${esc(urlWA(wa, teks))}">${ik("chat")}Buka chat wali dengan pesan siap kirim</a>` : ""}
+      ${bisaBagi ? `<button type="button" class="btn btn-wa w-full" id="kw-bagi">${ik("wa")}Bagikan ke WhatsApp</button>` : ""}
+      ${wa ? `<a class="btn ${bisaBagi ? "btn-o" : "btn-wa"} w-full" id="kw-chat" target="_blank" rel="noopener noreferrer" href="${esc(urlWA(wa, teks))}">${ik("wa")}Buka chat wali dengan pesan siap kirim</a>` : ""}
       <button type="button" class="btn btn-o w-full" id="kw-unduh">${ik("unduh")}Unduh gambar kwitansi</button>
     </div>
     <p class="text-xs" style="color:var(--muted)">${bisaBagi ? "Tombol hijau membuka menu bagikan ponsel dengan gambar terlampir. " : "Browser ini tidak bisa melampirkan gambar otomatis. "}Bila memakai tautan chat, unduh gambar lalu lampirkan sendiri di WhatsApp.</p>`;

@@ -127,6 +127,7 @@ export function render() {
   $("[data-profil]").onclick = e => { e.stopPropagation(); bukaProfil(e.currentTarget); };
 
   const animasi = state.anim; state.anim = false;
+  if (animasi) { setTimeout(() => $("#isi")?.classList.remove("anim"), 1400); }
   $$("[data-tab]").forEach(b => b.onclick = () => pindah(b.dataset.tab));
   $("#f-bulan") && ($("#f-bulan").onchange = e => { state.bulan = +e.target.value; state.anim = true; render(); });
   $("#f-tahun") && ($("#f-tahun").onchange = e => { state.tahun = +e.target.value; state.anim = true; render(); });
@@ -216,6 +217,7 @@ function pasangAksi() {
 }
 
 /* ===================== Halaman ===================== */
+const fBiaya = { hal: 1, q: "" };
 const fTrx = { metode: "", hal: 1, q: "" };
 const fTagih = { status: "" };
 const fSantri = { kelas: "", beasiswa: "semua", hal: 1 };
@@ -326,7 +328,7 @@ const HALAMAN = {
         <div class="flex items-start gap-3"><span class="ava-ikon" aria-hidden="true">${ik("orang")}</span>
           <div class="min-w-0 flex-1"><h3 class="font-bold leading-snug break-words">${esc(s.nama)}</h3><p class="num text-xs" style="color:var(--muted)">NIS ${esc(s.nis)} · ${esc(s.jenjang)} ${esc(s.kelas)}</p></div>
           ${r.potongan ? `<span class="badge ${tipe}" title="Potongan ${persen}%${r.alasan ? ": " + esc(r.alasan) : ""}">${persen}%</span>` : !ditagih(s, p) ? '<span class="badge off">Tidak ditagih</span>' : ""}</div>
-        <div class="space-y-1.5 text-sm"><p class="flex items-center gap-2">${ik("orang")}${esc(s.wali)}</p><p class="num flex items-center gap-2">${ik("chat")}+${esc(s.wa)}</p></div>
+        <div class="space-y-1.5 text-sm"><p class="flex items-center gap-2">${ik("orang")}${esc(s.wali)}</p><p class="num flex items-center gap-2">${ik("wa")}+${esc(s.wa)}</p></div>
         <div class="mt-auto flex items-end justify-between gap-3 border-t pt-3">
           <div class="min-w-0"><p class="text-xs" style="color:var(--muted)">SPP per bulan${r.potongan && r.alasan ? `, ${esc(r.alasan)}` : ""}</p>
             <p class="display num font-extrabold">${r.potongan && r.neto > 0 ? `<s class="text-xs font-semibold" style="color:var(--muted)">${rp(r.bruto)}</s> ` : ""}${rp(r.neto)}</p></div>
@@ -344,7 +346,7 @@ const HALAMAN = {
     const statusSel = `<select id="f-status" class="inp inp-ringkas" aria-label="Filter status">${[["", "Semua status"], ["Belum Bayar", "Belum Bayar"], ["Cicilan", "Cicilan"]].map(([v, t]) => `<option value="${v}" ${v === fTagih.status ? "selected" : ""}>${t}</option>`).join("")}</select>`;
     $("#isi").innerHTML = `<div id="tagih-atas" class="space-y-4"></div>
       <div class="baris-cari"><div class="ada-ikon">${ik("cari")}<input id="cari" class="inp" type="search" placeholder="Cari nama atau NIS…" value="${esc(state.cari)}" aria-label="Cari"></div>
-        <button class="btn btn-p" id="wa-massal">${ik("chat")}Kirim Masal</button>${statusSel}${tombol("ekspor", "unduh", "Ekspor")}</div>
+        <button class="btn btn-p" id="wa-massal">${ik("wa")}Kirim Masal</button>${statusSel}${tombol("ekspor", "unduh", "Ekspor")}</div>
       <div id="daftar" class="space-y-4"></div>`;
     klik("rekap", () => bukaLaporan("rekap")); klik("ekspor", eksporRekap);
     $("#f-status").onchange = e => { fTagih.status = e.target.value; HALAMAN.tunggakan(); };
@@ -372,22 +374,28 @@ const HALAMAN = {
   },
 
   biaya() {
-    const seg = `<div class="tabs w-full lg:w-auto lg:mr-3" role="group" aria-label="Status tagihan">${[["belum", "Belum lunas"], ["lunas", "Lunas"], ["semua", "Semua"]].map(([k, t]) => `<button data-sb="${k}" aria-pressed="${state.statusBiaya === k}">${t}</button>`).join("")}</div>`;
-    $("#isi").innerHTML = toolbar("Cari biaya, nama, NIS…", seg + tombol("ekspor", "unduh", "Ekspor") + (boleh() ? tombol("tagih", "tambah", "Tagih Biaya", "btn-p") : ""));
+    const UK = 6;
+    $("#isi").innerHTML = `<div class="baris-cari baris-trx baris-biaya"><div class="ada-ikon">${ik("cari")}<input id="cari" class="inp" type="search" placeholder="Cari nama atau NIS…" value="${esc(state.cari)}" aria-label="Cari biaya, nama, atau NIS"></div>
+        <select id="f-sb" class="inp" aria-label="Filter status">${[["belum", "Belum lunas"], ["lunas", "Lunas"], ["semua", "Semua status"]].map(([k, t]) => `<option value="${k}" ${sel(state.statusBiaya, k)}>${t}</option>`).join("")}</select>
+        <button class="btn btn-o btn-hp-ikon" id="ekspor" aria-label="Ekspor" title="Ekspor">${ik("unduh")}<span class="teks-btn">Ekspor</span></button>${boleh() ? `<button class="btn btn-p btn-tagih-biaya" id="tagih">${ik("tambah")}Tagih Biaya</button>` : ""}</div>
+      <div id="daftar" class="space-y-4"></div>`;
     klik("ekspor", eksporBiaya); klik("tagih", formBiaya);
-    $$("[data-sb]").forEach(b => b.onclick = () => { state.statusBiaya = b.dataset.sb; HALAMAN.biaya(); });
+    $("#f-sb").onchange = e => { state.statusBiaya = e.target.value; fBiaya.hal = 1; HALAMAN.biaya(); };
     pasangCari(() => {
       const q = state.cari.toLowerCase();
+      if (q !== fBiaya.q) { fBiaya.q = q; fBiaya.hal = 1; }
       const list = daftarBiaya().filter(r => (state.statusBiaya === "semua" || (state.statusBiaya === "lunas" ? r.sisa === 0 : r.sisa > 0)) && (!q || `${r.b.judul} ${r.s.nis} ${r.s.nama} ${r.s.kelas}`.toLowerCase().includes(q)));
-      const { tampil, catatan } = potong(list, 200);
-      const rows = tampil.map(r => `<tr>
-        <td data-l="Biaya"><b>${esc(r.b.judul)}</b></td>
-        <td data-l="Santri"><div><p class="font-semibold">${esc(r.s.nama)}</p><p class="num text-xs" style="color:var(--muted)">${esc(r.s.nis)}, ${esc(r.s.jenjang)} ${esc(r.s.kelas)}</p></div></td>
+      const total = list.length, maks = Math.max(1, Math.ceil(total / UK)); fBiaya.hal = Math.min(Math.max(1, fBiaya.hal), maks);
+      const hal = fBiaya.hal, awal = total ? (hal - 1) * UK + 1 : 0, akhir = Math.min(hal * UK, total);
+      const rows = list.slice((hal - 1) * UK, hal * UK).map(r => `<tr>
+        <td data-l="Biaya" class="teks-lembut">${esc(r.b.judul)}</td>
+        <td data-l="Santri" class="sel-trx"><div><p class="font-semibold">${esc(r.s.nama)}</p><p class="num text-xs" style="color:var(--muted)">${esc(r.s.nis)} · Kelas ${esc(r.s.kelas)}</p></div></td>
         <td data-l="Tagihan" class="num">${rp(r.b.jumlah)}</td><td data-l="Dibayar" class="num">${rp(r.bayar)}</td>
-        <td data-l="Sisa" class="num font-bold" style="${r.sisa ? "color:var(--bad)" : ""}">${rp(r.sisa)}</td><td data-l="Status">${badge(r.status)}</td>
-        <td data-l=""><div class="flex gap-1.5 justify-end">${r.sisa ? tautanWABiaya(r) : ""}${boleh() && r.sisa ? `<button class="btn btn-p" data-bayar-biaya="${esc(r.b.id)}">Bayar</button>` : ""}${boleh() ? (!r.bayar ? `<button class="btn btn-d" data-batal-biaya="${esc(r.b.id)}" aria-label="Batalkan tagihan" title="Batalkan tagihan">${ik("batal")}</button>` : `<span style="width:50px;flex:none" aria-hidden="true"></span>`) : ""}</div></td></tr>`);
-      $("#daftar").innerHTML = `<p class="num text-sm">${list.length} tagihan, sisa <b>${rp(list.reduce((a, r) => a + r.sisa, 0))}</b></p>` +
-        tabel(["Biaya", "Santri", "Tagihan", "Dibayar", "Sisa", "Status", '<span class="block text-right">Aksi</span>'], rows, state.statusBiaya === "belum" ? "Tidak ada tagihan biaya lain yang belum lunas." : "Belum ada tagihan biaya lain.") + catatan;
+        <td data-l="Sisa" class="num">${rp(r.sisa)}</td><td data-l="Status">${badge(r.status)}</td>
+        <td data-l="" class="aksi-trx">${r.sisa ? `<div class="flex gap-1.5 justify-end">${tautanWABiaya(r)}${boleh() ? `<button class="btn btn-p" data-bayar-biaya="${esc(r.b.id)}" aria-label="Bayar biaya" title="Bayar">${ik("tambah")}</button>` : ""}${boleh() ? (!r.bayar ? `<button class="btn btn-d" data-batal-biaya="${esc(r.b.id)}" aria-label="Batalkan tagihan" title="Batalkan tagihan">${ik("sampah")}</button>` : `<span style="width:40px;flex:none" aria-hidden="true"></span>`) : ""}</div>` : `<div class="flex justify-end"><span class="selesai">Selesai${ik("check")}</span></div>`}</td></tr>`);
+      const tb = rows.length ? tabel(["Biaya", "Santri", "Tagihan", "Dibayar", "Sisa", "Status", '<span class="block text-center">Aksi</span>'], rows, "").replace('class="card overflow-hidden"><table class="rt"', 'class="card overflow-hidden kartu-tagih kartu-trx"><table class="rt rt-trx"') : `<div class="card">${kosong(state.statusBiaya === "belum" ? "Tidak ada tagihan biaya lain yang belum lunas." : "Belum ada tagihan biaya lain.")}</div>`;
+      $("#daftar").innerHTML = tb + `<nav class="halaman" aria-label="Halaman biaya lain"><span class="num">${awal}–${akhir} dari ${total} tagihan</span><div><button class="btn-x" data-hal="${hal - 1}" aria-label="Halaman sebelumnya" ${hal <= 1 ? "disabled" : ""}>${ik("panah").replace("<svg", '<svg style="transform:rotate(180deg)"')}</button><b class="num">${hal} / ${maks}</b><button class="btn-x" data-hal="${hal + 1}" aria-label="Halaman berikutnya" ${hal >= maks ? "disabled" : ""}>${ik("panah")}</button></div></nav>`;
+      $$("[data-hal]").forEach(b => b.onclick = () => { fBiaya.hal = +b.dataset.hal; HALAMAN.biaya(); scrollTo(0, 0); });
       pasangAksi();
     });
   },
@@ -415,7 +423,7 @@ const HALAMAN = {
         <td data-l="Tanggal" class="num">${tgl(t.tanggal)}</td>
         <td data-l="Untuk">${esc(labelTrx(t))}</td><td data-l="Metode">${esc(t.metode)}</td><td data-l="Jumlah" class="num font-bold">${rp(t.jumlah).replace("Rp ", "Rp")}</td>
         <td data-l="" class="aksi-trx">${t.status === "sah"
-          ? `<div class="flex gap-1.5 justify-end"><button class="btn btn-wa" data-kirim-wa="${esc(t.id)}" aria-label="Kirim kwitansi ke WhatsApp wali" title="Kirim ke WhatsApp">${ik("chat")}</button><button class="btn btn-p" data-kwitansi="${esc(t.id)}" aria-label="Cetak kwitansi" title="Cetak kwitansi">${ik("cetak")}</button>${boleh() ? `<button class="btn btn-d" data-batal="${esc(t.id)}" aria-label="Batalkan transaksi" title="Batalkan">${ik("sampah")}</button>` : ""}</div>`
+          ? `<div class="flex gap-1.5 justify-end"><button class="btn btn-wa" data-kirim-wa="${esc(t.id)}" aria-label="Kirim kwitansi ke WhatsApp wali" title="Kirim ke WhatsApp">${ik("wa")}</button><button class="btn btn-p" data-kwitansi="${esc(t.id)}" aria-label="Cetak kwitansi" title="Cetak kwitansi">${ik("cetak")}</button>${boleh() ? `<button class="btn btn-d" data-batal="${esc(t.id)}" aria-label="Batalkan transaksi" title="Batalkan">${ik("sampah")}</button>` : ""}</div>`
           : `<span class="badge off" title="${esc(t.alasanBatal)}">Dibatalkan: ${esc(t.alasanBatal)}</span>`}</td></tr>`; });
       const tb = rows.length ? tabel(["No. Kwitansi", "Santri", "Tanggal", "Untuk", "Metode", "Jumlah", "Cetak Kwitansi"], rows, "").replace('class="card overflow-hidden"><table class="rt"', 'class="card overflow-hidden kartu-tagih kartu-trx"><table class="rt rt-trx"') : `<div class="card">${kosong("Belum ada transaksi pada periode ini.")}</div>`;
       $("#daftar").innerHTML = tb + `<nav class="halaman" aria-label="Halaman transaksi"><span class="num">${awal}–${akhir} dari ${total} transaksi</span><div><button class="btn-x" data-hal="${hal - 1}" aria-label="Halaman sebelumnya" ${hal <= 1 ? "disabled" : ""}>${ik("panah").replace("<svg", '<svg style="transform:rotate(180deg)"')}</button><b class="num">${hal} / ${maks}</b><button class="btn-x" data-hal="${hal + 1}" aria-label="Halaman berikutnya" ${hal >= maks ? "disabled" : ""}>${ik("panah")}</button></div></nav>`;
@@ -446,7 +454,7 @@ const HALAMAN = {
     const gambar = (k, judul, ket) => `<div class="flex items-center gap-4"><div class="gbr" id="g-${k}"></div><div class="space-y-2 min-w-0"><p class="font-semibold text-sm">${judul}</p><p class="text-xs" style="color:var(--muted)">${ket}</p>
       ${b ? `<div class="flex gap-2 flex-wrap"><label class="btn btn-o" style="cursor:pointer">${ik("gambar")}Pilih gambar<input type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" data-gbr="${k}"></label><button type="button" class="btn btn-o" data-hapus-gbr="${k}">Hapus</button></div>` : ""}</div></div>`;
     const bag = (id, ikon, judul, ket, isi, lebar = "") => `<section class="card set-bag ${lebar}" id="bag-${id}"><header class="set-kepala"><span class="ikon-kotak">${ik(ikon)}</span><div class="min-w-0"><h2>${judul}</h2><p>${ket}</p></div></header><div class="set-badan">${isi}</div></section>`;
-    const MENU = [["identitas", "orang", "Identitas pondok"], ["bayar", "dompet", "Pembayaran"], ["merek", "gambar", "Logo dan tanda tangan"], ["wa", "chat", "Pesan WhatsApp"], ["tampil", "mata", "Tampilan"], ["data", "unduh", "Cadangan data"], ["app", "ponsel", "Aplikasi"]];
+    const MENU = [["identitas", "orang", "Identitas pondok"], ["bayar", "dompet", "Pembayaran"], ["merek", "gambar", "Logo dan tanda tangan"], ["wa", "wa", "Pesan WhatsApp"], ["tampil", "mata", "Tampilan"], ["data", "unduh", "Cadangan data"], ["app", "ponsel", "Aplikasi"]];
     $("#isi").innerHTML = `
       <div class="set-profil card"><div class="set-logo">${logo(56)}</div><div class="min-w-0 flex-1"><p class="display font-extrabold text-lg leading-tight truncate">${esc(p.nama || "Pondok")}</p><p class="text-sm truncate" style="color:var(--muted)">${esc(p.alamat || "Alamat belum diisi")}</p></div>
         <div class="set-chip"><span class="badge info">v${VERSI_APP}</span><span class="badge ${state.mode === "demo" ? "warn" : "ok"}">${state.mode === "demo" ? "Mode Demo" : "Firebase"}</span></div></div>
@@ -457,7 +465,7 @@ const HALAMAN = {
             ${bag("identitas", "orang", "Identitas pondok", "Tampil di kop kwitansi dan laporan A4.", `<div class="set-kolom">${f("p-nama", "Nama pondok", p.nama, "required maxlength=80")}${f("p-kontak", "Telepon atau WhatsApp", p.kontak, "maxlength=80")}<div class="set-penuh">${f("p-alamat", "Alamat", p.alamat, "maxlength=160")}</div>${f("p-kota", "Kota (untuk tanggal tanda tangan)", p.kota, "maxlength=40")}${f("p-bendahara", "Nama bendahara", p.bendahara, "maxlength=80")}<div class="set-penuh">${f("p-pimpinan", "Nama pimpinan (laporan A4)", p.pimpinan, "maxlength=80")}</div></div>`)}
             ${bag("bayar", "dompet", "Pembayaran dan pengingat", "Atur rekening, jatuh tempo, dan target pelunasan.", `<div class="set-kolom"><div class="set-penuh">${f("p-rek", "Rekening BSI (tampil di pesan WA, boleh kosong)", p.rekeningBSI, "maxlength=120")}</div>${f("p-tempo", "Tanggal jatuh tempo tiap bulan", p.jatuhTempo, 'type="number" min="1" max="28" step="1"')}${f("p-hari", "Ingatkan berapa hari sebelum jatuh tempo", p.hariPengingat, 'type="number" min="0" max="14" step="1"')}${f("p-target", "Target kelancaran pembayaran (%)", p.targetLancar, 'type="number" min="50" max="100" step="1"')}${f("p-url", "Alamat aplikasi (untuk tautan)", p.urlAplikasi, 'type="url" placeholder="https://spp.domainanda.com"')}</div><p class="text-xs mt-3" style="color:var(--muted)">Kosongkan alamat aplikasi bila ingin memakai alamat halaman ini secara otomatis.</p>`)}
             ${bag("merek", "gambar", "Logo, stempel, dan tanda tangan", "Dipakai di kop dan kwitansi cetak.", `<div class="set-gbr">${gambar("logo", "Logo pondok", "Tampil di kop dan layar masuk. PNG transparan paling bagus.")}${gambar("stempel", "Stempel", "Dicetak di dekat tanda tangan bendahara.")}${gambar("ttd", "Tanda tangan bendahara", "Foto tanda tangan di kertas putih atau PNG transparan.")}</div>`)}
-            ${bag("wa", "chat", "Template pesan WhatsApp", "Ubah isi pesan ke wali. Tulis *teks* agar tebal di WhatsApp.", `<div class="seg" role="group" aria-label="Jenis template">${[["sebelum", "Sebelum jatuh tempo"], ["tunggak", "Menunggak"], ["biaya", "Biaya lain"], ["kwitansi", "Kwitansi"]].map(([k, t]) => `<button type="button" data-tpl="${k}" aria-pressed="${k === "sebelum"}">${t}</button>`).join("")}</div>
+            ${bag("wa", "wa", "Template pesan WhatsApp", "Ubah isi pesan ke wali. Tulis *teks* agar tebal di WhatsApp.", `<div class="seg" role="group" aria-label="Jenis template">${[["sebelum", "Sebelum jatuh tempo"], ["tunggak", "Menunggak"], ["biaya", "Biaya lain"], ["kwitansi", "Kwitansi"]].map(([k, t]) => `<button type="button" data-tpl="${k}" aria-pressed="${k === "sebelum"}">${t}</button>`).join("")}</div>
               <div class="grid lg:grid-cols-2 gap-4 mt-4"><div class="space-y-2 min-w-0"><label class="lbl" for="tpl-isi">Isi pesan</label><textarea id="tpl-isi" class="inp" rows="12" style="font-size:14px" ${b ? "" : "disabled"}></textarea>
               <p class="text-xs" style="color:var(--muted)">Tekan penanda untuk menyisipkan data otomatis.</p><div class="flex flex-wrap gap-1.5" id="tpl-tanda"></div>
               ${b ? `<button type="button" class="btn btn-o" id="tpl-reset">Pulihkan teks bawaan</button>` : ""}</div>
@@ -542,3 +550,4 @@ export async function keluar() {
   $("#print-area").innerHTML = ""; document.body.classList.remove("has-print");
   if (state.mode === "demo") layarLogin(); else await layanan.toko.auth.keluar();
 }
+
