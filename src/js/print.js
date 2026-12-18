@@ -49,19 +49,23 @@ export async function cetakKwitansi(t) {
   const kv = (k, v) => `<tr><td>${k}</td><td>: ${v}</td></tr>`;
   const s = state.santri.find(x => x.nis === t.nis);
   let tagihan = "";
-  if (t.jenis !== "lain" && s) { const r = rincian(s, t.periode); if (r.potongan > 0) tagihan = kv("Rincian tagihan", `${rp(r.bruto)} dikurangi potongan ${rp(r.potongan)}${r.alasan ? ` (${esc(r.alasan)})` : ""} = ${rp(r.neto)}`); }
-  cetak(`<div class="kw">${kop()}
-    <p class="judul">KWITANSI PEMBAYARAN</p>
-    ${t.sisaSetelah <= 0 ? `<div class="kw-lunas">LUNAS</div>` : ""}
-    <table class="kv num">
-      ${kv("No. Kwitansi", `<b>${esc(t.id)}</b>`)}${kv("Tanggal Pembayaran", tgl(t.tanggal))}
-      ${kv("Telah terima dari", esc(t.wali))}${kv("Nama Santri / NIS", `${esc(t.nama)} / ${esc(t.nis)}`)}${kv("Jenjang / Kelas", esc(t.kelas))}
-      ${kv("Untuk pembayaran", esc(labelTrx(t)))}${tagihan}${kv("Metode", esc(t.metode))}
-      ${kv("Status setelah transaksi", t.sisaSetelah > 0 ? `Dicicil, sisa ${rp(t.sisaSetelah)}` : "LUNAS")}
-    </table>
-    <p class="nominal num">${rp(t.jumlah)}</p>
-    <p class="terbilang">Terbilang: # ${terbilang(t.jumlah)} #</p>
-    ${ttd("Penyetor", t.wali, P().bendahara)}</div>`, `Kwitansi ${t.id}`);
+  if (t.jenis !== "lain" && s) { const r = rincian(s, t.periode); if (r.potongan > 0) tagihan = `${rp(r.bruto)} dikurangi potongan ${rp(r.potongan)}${r.alasan ? ` (${esc(r.alasan)})` : ""} = ${rp(r.neto)}`; }
+  const pp = P(), lunas = t.sisaSetelah <= 0, bar = (k, v) => `<tr><td>${k}</td><td>${v}</td></tr>`;
+  cetak(`<div class="kwx">
+    <div class="kwx-kepala"><span class="kwx-logo">${logoCetak()}</span><div><h1>${esc(pp.nama)}</h1>${pp.alamat ? `<p>${esc(pp.alamat)}</p>` : ""}${pp.kontak ? `<p>${esc(pp.kontak)}</p>` : ""}</div></div>
+    <div class="kwx-badan">
+      <p class="kwx-judul">KWITANSI PEMBAYARAN</p>
+      <table class="kwx-tabel num">
+        ${bar("No. kwitansi", esc(t.id))}${bar("Tanggal", tgl(t.tanggal))}${bar("Diterima dari", esc(t.wali))}${bar("Nama santri", `${esc(t.nama)} (${esc(t.nis)})`)}${bar("Jenjang / kelas", esc(t.kelas))}
+        ${bar("Untuk", esc(labelTrx(t)))}${tagihan ? bar("Rincian tagihan", tagihan) : ""}${bar("Metode", esc(t.metode))}${bar("Status", lunas ? `<span class="kwx-ok">LUNAS</span>` : `Dicicil, sisa ${rp(t.sisaSetelah)}`)}
+      </table>
+      <div class="kwx-jumlah"><div><span>Jumlah dibayar</span><b class="num">${rp(t.jumlah)}</b></div>${lunas ? `<i class="kwx-cap">LUNAS</i>` : ""}</div>
+      <p class="kwx-terbilang">Terbilang: # ${terbilang(t.jumlah)} #</p>
+      <div class="kwx-ttd"><div><p>${esc([pp.kota, tgl(t.tanggal)].filter(Boolean).join(", "))}</p><p>Bendahara</p>
+        <div class="kwx-cap">${pp.stempel ? `<img class="stempel" src="${esc(pp.stempel)}" alt="">` : ""}${pp.ttd ? `<img class="tt" src="${esc(pp.ttd)}" alt="">` : ""}</div>
+        <p><b><u>${esc(pp.bendahara || "(........................)")}</u></b></p></div></div>
+      <p class="kwx-kaki">${state.mode === "demo" ? "MODE DEMO: data contoh, bukan bukti pembayaran" : `Dibuat oleh aplikasi SPP ${esc(pp.nama)}`}</p>
+    </div></div>`, `Kwitansi ${t.id}`);
 }
 
 export const barisMetode = kas => METODE.map(m => `${m}: <b>${rp(jumlahkan(kas.filter(t => t.metode === m)))}</b>`).join(" · ");

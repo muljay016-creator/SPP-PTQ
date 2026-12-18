@@ -157,3 +157,6 @@ Halaman Riwayat Transaksi dirombak: toolbar (cari, Metode, Ekspor, Kirim Masal),
 
 ## Pembaruan v3.5.5
 Tombol aksi di tabel pengeluaran (Kas Pondok) kini ikon tempat sampah seperti di Riwayat Transaksi. Garis pembatas di mode gelap (Kas Pondok, Data Santri, dan lainnya) dibuat redup mengikuti tema.
+
+## Pembaruan v3.5.6
+Kwitansi cetak/PDF kini memakai model yang sama dengan gambar kwitansi WhatsApp (kepala biru, kotak jumlah, cap LUNAS, tanda tangan bendahara). Sebelumnya ada dua model terpisah.

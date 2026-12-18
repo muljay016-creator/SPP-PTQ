@@ -597,3 +597,29 @@ html[data-tema="gelap"] hr { border-color:var(--line); opacity:1; }
     body.has-print #print-area { display:block !important; color:#000; }
     #splash, .toasts { display:none !important; }
   }
+
+/* Kwitansi: satu model, sama dengan gambar kwitansi untuk WhatsApp */
+@media print {
+  #print-area .kwx { width:150mm; margin:0 auto; border:1px solid #DCE3F0; border-radius:8px; overflow:hidden; font-family:Inter, sans-serif; color:#0B1220; -webkit-print-color-adjust:exact; print-color-adjust:exact; break-inside:avoid; }
+  #print-area .kwx-kepala { display:flex; gap:12px; align-items:center; padding:12px 16px; color:#fff; background:linear-gradient(135deg,#3B7BF5 0%,#2563EB 45%,#0B1B3F 100%); -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  #print-area .kwx-logo { display:grid; place-items:center; width:42px; height:42px; border-radius:8px; background:#fff; flex:none; }
+  #print-area .kwx-logo svg, #print-area .kwx-logo img { width:30px; height:30px; object-fit:contain; }
+  #print-area .kwx-kepala h1 { margin:0; font:800 13pt 'Plus Jakarta Sans', Inter, sans-serif; color:#fff; }
+  #print-area .kwx-kepala p { margin:1px 0 0; font-size:8pt; color:rgba(255,255,255,.88); }
+  #print-area .kwx-badan { padding:12px 18px 14px; }
+  #print-area .kwx-judul { text-align:center; margin:2px 0 8px; font:800 12pt 'Plus Jakarta Sans', Inter, sans-serif; color:#0B1B3F; }
+  #print-area .kwx-tabel { width:100%; border-collapse:collapse; font-size:9.5pt; }
+  #print-area .kwx-tabel td { padding:4px 0; border-bottom:1px solid #E6EEFF; vertical-align:top; }
+  #print-area .kwx-tabel td:first-child { width:34%; color:#55607A; }
+  #print-area .kwx-tabel td:last-child { font-weight:600; }
+  #print-area .kwx-ok { color:#0F7B4B; font-weight:800; }
+  #print-area .kwx-jumlah { display:flex; align-items:center; justify-content:space-between; margin-top:12px; padding:8px 14px; border:1.5px solid #2563EB; border-radius:8px; background:#E6EEFF; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  #print-area .kwx-jumlah span { display:block; font-size:8pt; color:#55607A; } #print-area .kwx-jumlah b { font:800 17pt 'Plus Jakarta Sans', Inter, sans-serif; color:#1D4ED8; }
+  #print-area .kwx-cap { border:2.5px solid #0F7B4B; color:#0F7B4B; border-radius:6px; padding:1px 12px; font:800 14pt 'Plus Jakarta Sans', Inter, sans-serif; font-style:normal; transform:rotate(-9deg); opacity:.7; }
+  #print-area .kwx-terbilang { font-style:italic; font-size:9pt; color:#3A455F; margin:8px 0 10px; }
+  #print-area .kwx-ttd { display:flex; justify-content:flex-end; text-align:center; font-size:9pt; } #print-area .kwx-ttd > div { width:48%; } #print-area .kwx-ttd p { margin:0; line-height:1.45; }
+  #print-area .kwx-ttd .kwx-cap { position:relative; height:62px; border:0; padding:0; transform:none; opacity:1; font:inherit; color:inherit; }
+  #print-area .kwx-ttd .stempel { position:absolute; width:70px; height:70px; object-fit:contain; left:50%; top:-6px; transform:translateX(-85%); opacity:.9; mix-blend-mode:multiply; }
+  #print-area .kwx-ttd .tt { position:absolute; height:54px; max-width:110px; object-fit:contain; left:50%; top:4px; transform:translateX(-35%); }
+  #print-area .kwx-kaki { text-align:center; font-size:7pt; color:#8792A8; margin:10px 0 0; }
+}
